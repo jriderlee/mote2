@@ -1,0 +1,1252 @@
+[
+  {
+    "idx": 0,
+    "gold": "18",
+    "Greedy": {
+      "ok": true,
+      "pred": "18",
+      "tokens": 103,
+      "elapsed": 3.518,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "ok": true,
+      "pred": "18",
+      "tokens": 103,
+      "elapsed": 4.823,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "ok": true,
+      "pred": "18",
+      "tokens": 93,
+      "elapsed": 3.108,
+      "forks": 2
+    }
+  },
+  {
+    "idx": 1,
+    "gold": "3",
+    "Greedy": {
+      "ok": true,
+      "pred": "3",
+      "tokens": 141,
+      "elapsed": 4.527,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "ok": true,
+      "pred": "3",
+      "tokens": 104,
+      "elapsed": 4.574,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "ok": true,
+      "pred": "3",
+      "tokens": 104,
+      "elapsed": 3.457,
+      "forks": 2
+    }
+  },
+  {
+    "idx": 2,
+    "gold": "70000",
+    "Greedy": {
+      "ok": false,
+      "pred": "100000",
+      "tokens": 173,
+      "elapsed": 5.514,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "ok": false,
+      "pred": "65000",
+      "tokens": 174,
+      "elapsed": 8.122,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "ok": false,
+      "pred": "100000",
+      "tokens": 173,
+      "elapsed": 5.75,
+      "forks": 3
+    }
+  },
+  {
+    "idx": 3,
+    "gold": "540",
+    "Greedy": {
+      "ok": false,
+      "pred": "180",
+      "tokens": 59,
+      "elapsed": 1.912,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "ok": true,
+      "pred": "540",
+      "tokens": 121,
+      "elapsed": 5.665,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "ok": false,
+      "pred": "180",
+      "tokens": 59,
+      "elapsed": 2.076,
+      "forks": 1
+    }
+  },
+  {
+    "idx": 4,
+    "gold": "20",
+    "Greedy": {
+      "ok": true,
+      "pred": "20",
+      "tokens": 315,
+      "elapsed": 10.701,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "ok": true,
+      "pred": "20",
+      "tokens": 322,
+      "elapsed": 14.604,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "ok": true,
+      "pred": "20",
+      "tokens": 286,
+      "elapsed": 9.692,
+      "forks": 5
+    }
+  },
+  {
+    "idx": 5,
+    "gold": "64",
+    "Greedy": {
+      "ok": true,
+      "pred": "64",
+      "tokens": 109,
+      "elapsed": 3.521,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "ok": true,
+      "pred": "64",
+      "tokens": 109,
+      "elapsed": 4.83,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "ok": false,
+      "pred": "0.00234977594",
+      "tokens": 512,
+      "elapsed": 17.156,
+      "forks": 10
+    }
+  },
+  {
+    "idx": 6,
+    "gold": "260",
+    "Greedy": {
+      "ok": true,
+      "pred": "260",
+      "tokens": 164,
+      "elapsed": 5.27,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "ok": true,
+      "pred": "260",
+      "tokens": 178,
+      "elapsed": 7.917,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "ok": true,
+      "pred": "260",
+      "tokens": 188,
+      "elapsed": 6.27,
+      "forks": 4
+    }
+  },
+  {
+    "idx": 7,
+    "gold": "160",
+    "Greedy": {
+      "ok": true,
+      "pred": "160",
+      "tokens": 252,
+      "elapsed": 8.07,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "ok": false,
+      "pred": "133.33",
+      "tokens": 328,
+      "elapsed": 14.623,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "ok": false,
+      "pred": "140",
+      "tokens": 287,
+      "elapsed": 9.653,
+      "forks": 7
+    }
+  },
+  {
+    "idx": 8,
+    "gold": "45",
+    "Greedy": {
+      "ok": false,
+      "pred": "355",
+      "tokens": 186,
+      "elapsed": 5.961,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "ok": false,
+      "pred": "87.5",
+      "tokens": 199,
+      "elapsed": 8.933,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "ok": false,
+      "pred": "4",
+      "tokens": 156,
+      "elapsed": 5.214,
+      "forks": 3
+    }
+  },
+  {
+    "idx": 9,
+    "gold": "460",
+    "Greedy": {
+      "ok": true,
+      "pred": "460",
+      "tokens": 229,
+      "elapsed": 7.304,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "ok": true,
+      "pred": "460",
+      "tokens": 231,
+      "elapsed": 10.232,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "ok": true,
+      "pred": "460",
+      "tokens": 229,
+      "elapsed": 7.529,
+      "forks": 3
+    }
+  },
+  {
+    "idx": 10,
+    "gold": "366",
+    "Greedy": {
+      "ok": true,
+      "pred": "366",
+      "tokens": 163,
+      "elapsed": 5.188,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "ok": true,
+      "pred": "366",
+      "tokens": 108,
+      "elapsed": 4.835,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "ok": true,
+      "pred": "366",
+      "tokens": 183,
+      "elapsed": 5.95,
+      "forks": 2
+    }
+  },
+  {
+    "idx": 11,
+    "gold": "694",
+    "Greedy": {
+      "ok": true,
+      "pred": "694",
+      "tokens": 146,
+      "elapsed": 4.907,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "ok": true,
+      "pred": "694",
+      "tokens": 146,
+      "elapsed": 6.949,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "ok": true,
+      "pred": "694",
+      "tokens": 146,
+      "elapsed": 5.041,
+      "forks": 2
+    }
+  },
+  {
+    "idx": 12,
+    "gold": "13",
+    "Greedy": {
+      "ok": false,
+      "pred": "1",
+      "tokens": 194,
+      "elapsed": 6.375,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "ok": false,
+      "pred": "9",
+      "tokens": 170,
+      "elapsed": 7.718,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "ok": false,
+      "pred": "12",
+      "tokens": 213,
+      "elapsed": 7.427,
+      "forks": 9
+    }
+  },
+  {
+    "idx": 13,
+    "gold": "18",
+    "Greedy": {
+      "ok": true,
+      "pred": "18",
+      "tokens": 401,
+      "elapsed": 12.787,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "ok": true,
+      "pred": "18",
+      "tokens": 363,
+      "elapsed": 16.279,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "ok": true,
+      "pred": "18",
+      "tokens": 401,
+      "elapsed": 12.947,
+      "forks": 2
+    }
+  },
+  {
+    "idx": 14,
+    "gold": "60",
+    "Greedy": {
+      "ok": true,
+      "pred": "60",
+      "tokens": 317,
+      "elapsed": 10.118,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "ok": true,
+      "pred": "60",
+      "tokens": 172,
+      "elapsed": 7.622,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "ok": true,
+      "pred": "60",
+      "tokens": 165,
+      "elapsed": 5.581,
+      "forks": 2
+    }
+  },
+  {
+    "idx": 15,
+    "gold": "125",
+    "Greedy": {
+      "ok": false,
+      "pred": "3096",
+      "tokens": 270,
+      "elapsed": 8.832,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "ok": false,
+      "pred": "96",
+      "tokens": 301,
+      "elapsed": 13.879,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "ok": false,
+      "pred": "3096",
+      "tokens": 280,
+      "elapsed": 10.09,
+      "forks": 8
+    }
+  },
+  {
+    "idx": 16,
+    "gold": "230",
+    "Greedy": {
+      "ok": false,
+      "pred": "160",
+      "tokens": 18,
+      "elapsed": 0.642,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "ok": false,
+      "pred": "160",
+      "tokens": 23,
+      "elapsed": 1.223,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "ok": false,
+      "pred": "160",
+      "tokens": 18,
+      "elapsed": 0.745,
+      "forks": 1
+    }
+  },
+  {
+    "idx": 17,
+    "gold": "57500",
+    "Greedy": {
+      "ok": true,
+      "pred": "57500",
+      "tokens": 133,
+      "elapsed": 4.342,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "ok": true,
+      "pred": "57500",
+      "tokens": 198,
+      "elapsed": 9.126,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "ok": true,
+      "pred": "57500",
+      "tokens": 202,
+      "elapsed": 6.933,
+      "forks": 3
+    }
+  },
+  {
+    "idx": 18,
+    "gold": "7",
+    "Greedy": {
+      "ok": true,
+      "pred": "7",
+      "tokens": 150,
+      "elapsed": 5.024,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "ok": false,
+      "pred": "4",
+      "tokens": 163,
+      "elapsed": 7.576,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "ok": false,
+      "pred": "84",
+      "tokens": 256,
+      "elapsed": 8.792,
+      "forks": 3
+    }
+  },
+  {
+    "idx": 19,
+    "gold": "6",
+    "Greedy": {
+      "ok": false,
+      "pred": "4",
+      "tokens": 99,
+      "elapsed": 3.313,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "ok": false,
+      "pred": "4",
+      "tokens": 103,
+      "elapsed": 4.997,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "ok": false,
+      "pred": "4",
+      "tokens": 99,
+      "elapsed": 3.352,
+      "forks": 1
+    }
+  },
+  {
+    "idx": 20,
+    "gold": "15",
+    "Greedy": {
+      "ok": true,
+      "pred": "15",
+      "tokens": 343,
+      "elapsed": 11.503,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "ok": true,
+      "pred": "15",
+      "tokens": 322,
+      "elapsed": 15.002,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "ok": true,
+      "pred": "15",
+      "tokens": 345,
+      "elapsed": 12.491,
+      "forks": 10
+    }
+  },
+  {
+    "idx": 21,
+    "gold": "14",
+    "Greedy": {
+      "ok": false,
+      "pred": "2",
+      "tokens": 84,
+      "elapsed": 3.065,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "ok": false,
+      "pred": "17",
+      "tokens": 81,
+      "elapsed": 3.896,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "ok": false,
+      "pred": "2",
+      "tokens": 84,
+      "elapsed": 3.072,
+      "forks": 4
+    }
+  },
+  {
+    "idx": 22,
+    "gold": "7",
+    "Greedy": {
+      "ok": true,
+      "pred": "7",
+      "tokens": 114,
+      "elapsed": 3.969,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "ok": true,
+      "pred": "7",
+      "tokens": 116,
+      "elapsed": 5.433,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "ok": false,
+      "pred": "5",
+      "tokens": 57,
+      "elapsed": 2.166,
+      "forks": 4
+    }
+  },
+  {
+    "idx": 23,
+    "gold": "8",
+    "Greedy": {
+      "ok": true,
+      "pred": "8",
+      "tokens": 95,
+      "elapsed": 3.326,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "ok": true,
+      "pred": "8",
+      "tokens": 194,
+      "elapsed": 8.953,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "ok": true,
+      "pred": "8",
+      "tokens": 127,
+      "elapsed": 4.705,
+      "forks": 6
+    }
+  },
+  {
+    "idx": 24,
+    "gold": "26",
+    "Greedy": {
+      "ok": true,
+      "pred": "26",
+      "tokens": 149,
+      "elapsed": 5.065,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "ok": true,
+      "pred": "26",
+      "tokens": 149,
+      "elapsed": 6.881,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "ok": true,
+      "pred": "26",
+      "tokens": 168,
+      "elapsed": 6.116,
+      "forks": 5
+    }
+  },
+  {
+    "idx": 25,
+    "gold": "2",
+    "Greedy": {
+      "ok": false,
+      "pred": "3",
+      "tokens": 121,
+      "elapsed": 4.207,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "ok": true,
+      "pred": "2",
+      "tokens": 200,
+      "elapsed": 9.274,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "ok": false,
+      "pred": "3",
+      "tokens": 121,
+      "elapsed": 4.419,
+      "forks": 4
+    }
+  },
+  {
+    "idx": 26,
+    "gold": "243",
+    "Greedy": {
+      "ok": true,
+      "pred": "243.00",
+      "tokens": 140,
+      "elapsed": 4.998,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "ok": true,
+      "pred": "243.00",
+      "tokens": 140,
+      "elapsed": 6.602,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "ok": true,
+      "pred": "243",
+      "tokens": 152,
+      "elapsed": 5.424,
+      "forks": 3
+    }
+  },
+  {
+    "idx": 27,
+    "gold": "16",
+    "Greedy": {
+      "ok": true,
+      "pred": "16",
+      "tokens": 106,
+      "elapsed": 3.666,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "ok": true,
+      "pred": "16",
+      "tokens": 93,
+      "elapsed": 4.515,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "ok": true,
+      "pred": "16",
+      "tokens": 93,
+      "elapsed": 3.232,
+      "forks": 1
+    }
+  },
+  {
+    "idx": 28,
+    "gold": "25",
+    "Greedy": {
+      "ok": false,
+      "pred": "40",
+      "tokens": 88,
+      "elapsed": 3.04,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "ok": false,
+      "pred": "5",
+      "tokens": 26,
+      "elapsed": 3.945,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "ok": false,
+      "pred": "40",
+      "tokens": 88,
+      "elapsed": 3.188,
+      "forks": 3
+    }
+  },
+  {
+    "idx": 29,
+    "gold": "104",
+    "Greedy": {
+      "ok": true,
+      "pred": "104",
+      "tokens": 154,
+      "elapsed": 5.345,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "ok": true,
+      "pred": "104",
+      "tokens": 160,
+      "elapsed": 7.616,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "ok": true,
+      "pred": "104",
+      "tokens": 162,
+      "elapsed": 5.914,
+      "forks": 5
+    }
+  },
+  {
+    "idx": 30,
+    "gold": "109",
+    "Greedy": {
+      "ok": true,
+      "pred": "109",
+      "tokens": 205,
+      "elapsed": 7.136,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "ok": true,
+      "pred": "109",
+      "tokens": 205,
+      "elapsed": 9.638,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "ok": true,
+      "pred": "109",
+      "tokens": 205,
+      "elapsed": 7.041,
+      "forks": 1
+    }
+  },
+  {
+    "idx": 31,
+    "gold": "80",
+    "Greedy": {
+      "ok": true,
+      "pred": "80",
+      "tokens": 190,
+      "elapsed": 6.613,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "ok": true,
+      "pred": "80",
+      "tokens": 180,
+      "elapsed": 8.438,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "ok": true,
+      "pred": "80",
+      "tokens": 190,
+      "elapsed": 6.711,
+      "forks": 3
+    }
+  },
+  {
+    "idx": 32,
+    "gold": "35",
+    "Greedy": {
+      "ok": true,
+      "pred": "35",
+      "tokens": 119,
+      "elapsed": 4.123,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "ok": true,
+      "pred": "35",
+      "tokens": 130,
+      "elapsed": 6.384,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "ok": true,
+      "pred": "35",
+      "tokens": 119,
+      "elapsed": 4.141,
+      "forks": 1
+    }
+  },
+  {
+    "idx": 33,
+    "gold": "70",
+    "Greedy": {
+      "ok": true,
+      "pred": "70",
+      "tokens": 205,
+      "elapsed": 7.143,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "ok": true,
+      "pred": "70",
+      "tokens": 262,
+      "elapsed": 12.433,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "ok": true,
+      "pred": "70",
+      "tokens": 205,
+      "elapsed": 7.207,
+      "forks": 2
+    }
+  },
+  {
+    "idx": 34,
+    "gold": "23",
+    "Greedy": {
+      "ok": true,
+      "pred": "23",
+      "tokens": 120,
+      "elapsed": 4.151,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "ok": true,
+      "pred": "23",
+      "tokens": 97,
+      "elapsed": 4.685,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "ok": true,
+      "pred": "23",
+      "tokens": 79,
+      "elapsed": 3.268,
+      "forks": 3
+    }
+  },
+  {
+    "idx": 35,
+    "gold": "9",
+    "Greedy": {
+      "ok": true,
+      "pred": "9",
+      "tokens": 129,
+      "elapsed": 4.827,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "ok": true,
+      "pred": "9",
+      "tokens": 108,
+      "elapsed": 6.184,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "ok": true,
+      "pred": "9",
+      "tokens": 111,
+      "elapsed": 4.691,
+      "forks": 3
+    }
+  },
+  {
+    "idx": 36,
+    "gold": "75",
+    "Greedy": {
+      "ok": false,
+      "pred": "30",
+      "tokens": 174,
+      "elapsed": 6.615,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "ok": false,
+      "pred": "30",
+      "tokens": 174,
+      "elapsed": 9.088,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "ok": true,
+      "pred": "75.00",
+      "tokens": 186,
+      "elapsed": 6.803,
+      "forks": 4
+    }
+  },
+  {
+    "idx": 37,
+    "gold": "2",
+    "Greedy": {
+      "ok": true,
+      "pred": "2",
+      "tokens": 326,
+      "elapsed": 12.046,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "ok": false,
+      "pred": "6",
+      "tokens": 255,
+      "elapsed": 12.576,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "ok": false,
+      "pred": "12",
+      "tokens": 265,
+      "elapsed": 9.81,
+      "forks": 6
+    }
+  },
+  {
+    "idx": 38,
+    "gold": "10",
+    "Greedy": {
+      "ok": true,
+      "pred": "10",
+      "tokens": 154,
+      "elapsed": 6.128,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "ok": true,
+      "pred": "10",
+      "tokens": 176,
+      "elapsed": 9.274,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "ok": true,
+      "pred": "10",
+      "tokens": 228,
+      "elapsed": 9.214,
+      "forks": 7
+    }
+  },
+  {
+    "idx": 39,
+    "gold": "18",
+    "Greedy": {
+      "ok": false,
+      "pred": "60",
+      "tokens": 405,
+      "elapsed": 14.945,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "ok": true,
+      "pred": "18",
+      "tokens": 279,
+      "elapsed": 13.908,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "ok": true,
+      "pred": "18",
+      "tokens": 402,
+      "elapsed": 15.44,
+      "forks": 11
+    }
+  },
+  {
+    "idx": 40,
+    "gold": "8",
+    "Greedy": {
+      "ok": true,
+      "pred": "8",
+      "tokens": 114,
+      "elapsed": 4.691,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "ok": true,
+      "pred": "8",
+      "tokens": 153,
+      "elapsed": 9.051,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "ok": true,
+      "pred": "8",
+      "tokens": 153,
+      "elapsed": 5.978,
+      "forks": 1
+    }
+  },
+  {
+    "idx": 41,
+    "gold": "200",
+    "Greedy": {
+      "ok": true,
+      "pred": "200",
+      "tokens": 134,
+      "elapsed": 5.466,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "ok": true,
+      "pred": "200",
+      "tokens": 131,
+      "elapsed": 7.299,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "ok": true,
+      "pred": "200",
+      "tokens": 134,
+      "elapsed": 5.117,
+      "forks": 4
+    }
+  },
+  {
+    "idx": 42,
+    "gold": "26",
+    "Greedy": {
+      "ok": true,
+      "pred": "26",
+      "tokens": 79,
+      "elapsed": 2.86,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "ok": true,
+      "pred": "26",
+      "tokens": 78,
+      "elapsed": 3.849,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "ok": true,
+      "pred": "26",
+      "tokens": 74,
+      "elapsed": 2.805,
+      "forks": 2
+    }
+  },
+  {
+    "idx": 43,
+    "gold": "48",
+    "Greedy": {
+      "ok": false,
+      "pred": "240",
+      "tokens": 190,
+      "elapsed": 6.638,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "ok": false,
+      "pred": "240",
+      "tokens": 201,
+      "elapsed": 11.02,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "ok": false,
+      "pred": "240",
+      "tokens": 214,
+      "elapsed": 7.948,
+      "forks": 6
+    }
+  },
+  {
+    "idx": 44,
+    "gold": "20",
+    "Greedy": {
+      "ok": false,
+      "pred": "160.00",
+      "tokens": 193,
+      "elapsed": 6.629,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "ok": false,
+      "pred": "-160",
+      "tokens": 219,
+      "elapsed": 10.843,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "ok": false,
+      "pred": "-160",
+      "tokens": 204,
+      "elapsed": 7.378,
+      "forks": 4
+    }
+  },
+  {
+    "idx": 45,
+    "gold": "104",
+    "Greedy": {
+      "ok": true,
+      "pred": "104",
+      "tokens": 240,
+      "elapsed": 8.456,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "ok": true,
+      "pred": "104",
+      "tokens": 289,
+      "elapsed": 13.938,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "ok": true,
+      "pred": "104",
+      "tokens": 279,
+      "elapsed": 10.344,
+      "forks": 7
+    }
+  },
+  {
+    "idx": 46,
+    "gold": "163",
+    "Greedy": {
+      "ok": false,
+      "pred": "11",
+      "tokens": 149,
+      "elapsed": 5.252,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "ok": true,
+      "pred": "163",
+      "tokens": 82,
+      "elapsed": 4.101,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "ok": false,
+      "pred": "-163",
+      "tokens": 512,
+      "elapsed": 18.482,
+      "forks": 10
+    }
+  },
+  {
+    "idx": 47,
+    "gold": "800",
+    "Greedy": {
+      "ok": true,
+      "pred": "800",
+      "tokens": 136,
+      "elapsed": 4.842,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "ok": false,
+      "pred": "32000",
+      "tokens": 248,
+      "elapsed": 11.84,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "ok": false,
+      "pred": "32000",
+      "tokens": 239,
+      "elapsed": 8.619,
+      "forks": 5
+    }
+  },
+  {
+    "idx": 48,
+    "gold": "8",
+    "Greedy": {
+      "ok": false,
+      "pred": "6",
+      "tokens": 154,
+      "elapsed": 5.446,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "ok": true,
+      "pred": "8",
+      "tokens": 105,
+      "elapsed": 5.154,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "ok": true,
+      "pred": "8",
+      "tokens": 155,
+      "elapsed": 5.8,
+      "forks": 5
+    }
+  },
+  {
+    "idx": 49,
+    "gold": "30",
+    "Greedy": {
+      "ok": true,
+      "pred": "30",
+      "tokens": 208,
+      "elapsed": 7.412,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "ok": true,
+      "pred": "30",
+      "tokens": 128,
+      "elapsed": 6.148,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "ok": true,
+      "pred": "30",
+      "tokens": 123,
+      "elapsed": 4.466,
+      "forks": 1
+    }
+  }
+]

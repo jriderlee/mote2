@@ -1,0 +1,952 @@
+[
+  {
+    "idx": 0,
+    "task_id": 11,
+    "Greedy": {
+      "pass": false,
+      "tokens": 70,
+      "elapsed": 2.24
+    },
+    "Mote_G2_Only": {
+      "pass": false,
+      "tokens": 70,
+      "elapsed": 1.892
+    },
+    "Mote_Unified": {
+      "pass": false,
+      "tokens": 70,
+      "elapsed": 1.906
+    }
+  },
+  {
+    "idx": 1,
+    "task_id": 12,
+    "Greedy": {
+      "pass": false,
+      "tokens": 48,
+      "elapsed": 1.564
+    },
+    "Mote_G2_Only": {
+      "pass": false,
+      "tokens": 48,
+      "elapsed": 1.695
+    },
+    "Mote_Unified": {
+      "pass": true,
+      "tokens": 66,
+      "elapsed": 2.25
+    }
+  },
+  {
+    "idx": 2,
+    "task_id": 14,
+    "Greedy": {
+      "pass": false,
+      "tokens": 23,
+      "elapsed": 0.75
+    },
+    "Mote_G2_Only": {
+      "pass": false,
+      "tokens": 23,
+      "elapsed": 0.8
+    },
+    "Mote_Unified": {
+      "pass": false,
+      "tokens": 23,
+      "elapsed": 0.797
+    }
+  },
+  {
+    "idx": 3,
+    "task_id": 16,
+    "Greedy": {
+      "pass": true,
+      "tokens": 49,
+      "elapsed": 1.558
+    },
+    "Mote_G2_Only": {
+      "pass": true,
+      "tokens": 49,
+      "elapsed": 1.903
+    },
+    "Mote_Unified": {
+      "pass": true,
+      "tokens": 49,
+      "elapsed": 1.903
+    }
+  },
+  {
+    "idx": 4,
+    "task_id": 17,
+    "Greedy": {
+      "pass": true,
+      "tokens": 20,
+      "elapsed": 0.656
+    },
+    "Mote_G2_Only": {
+      "pass": true,
+      "tokens": 21,
+      "elapsed": 0.624
+    },
+    "Mote_Unified": {
+      "pass": true,
+      "tokens": 21,
+      "elapsed": 0.621
+    }
+  },
+  {
+    "idx": 5,
+    "task_id": 18,
+    "Greedy": {
+      "pass": true,
+      "tokens": 33,
+      "elapsed": 1.06
+    },
+    "Mote_G2_Only": {
+      "pass": true,
+      "tokens": 33,
+      "elapsed": 1.025
+    },
+    "Mote_Unified": {
+      "pass": true,
+      "tokens": 33,
+      "elapsed": 1.137
+    }
+  },
+  {
+    "idx": 6,
+    "task_id": 19,
+    "Greedy": {
+      "pass": true,
+      "tokens": 20,
+      "elapsed": 0.653
+    },
+    "Mote_G2_Only": {
+      "pass": true,
+      "tokens": 20,
+      "elapsed": 0.64
+    },
+    "Mote_Unified": {
+      "pass": true,
+      "tokens": 20,
+      "elapsed": 0.638
+    }
+  },
+  {
+    "idx": 7,
+    "task_id": 20,
+    "Greedy": {
+      "pass": true,
+      "tokens": 21,
+      "elapsed": 0.683
+    },
+    "Mote_G2_Only": {
+      "pass": true,
+      "tokens": 21,
+      "elapsed": 0.788
+    },
+    "Mote_Unified": {
+      "pass": true,
+      "tokens": 39,
+      "elapsed": 1.198
+    }
+  },
+  {
+    "idx": 8,
+    "task_id": 56,
+    "Greedy": {
+      "pass": true,
+      "tokens": 28,
+      "elapsed": 0.906
+    },
+    "Mote_G2_Only": {
+      "pass": true,
+      "tokens": 28,
+      "elapsed": 0.973
+    },
+    "Mote_Unified": {
+      "pass": true,
+      "tokens": 28,
+      "elapsed": 1.159
+    }
+  },
+  {
+    "idx": 9,
+    "task_id": 57,
+    "Greedy": {
+      "pass": false,
+      "tokens": 33,
+      "elapsed": 1.076
+    },
+    "Mote_G2_Only": {
+      "pass": false,
+      "tokens": 33,
+      "elapsed": 1.057
+    },
+    "Mote_Unified": {
+      "pass": false,
+      "tokens": 33,
+      "elapsed": 1.053
+    }
+  },
+  {
+    "idx": 10,
+    "task_id": 58,
+    "Greedy": {
+      "pass": true,
+      "tokens": 23,
+      "elapsed": 0.757
+    },
+    "Mote_G2_Only": {
+      "pass": true,
+      "tokens": 23,
+      "elapsed": 0.755
+    },
+    "Mote_Unified": {
+      "pass": true,
+      "tokens": 23,
+      "elapsed": 0.764
+    }
+  },
+  {
+    "idx": 11,
+    "task_id": 59,
+    "Greedy": {
+      "pass": false,
+      "tokens": 25,
+      "elapsed": 0.812
+    },
+    "Mote_G2_Only": {
+      "pass": false,
+      "tokens": 25,
+      "elapsed": 0.779
+    },
+    "Mote_Unified": {
+      "pass": true,
+      "tokens": 35,
+      "elapsed": 1.165
+    }
+  },
+  {
+    "idx": 12,
+    "task_id": 61,
+    "Greedy": {
+      "pass": false,
+      "tokens": 41,
+      "elapsed": 1.325
+    },
+    "Mote_G2_Only": {
+      "pass": false,
+      "tokens": 41,
+      "elapsed": 1.484
+    },
+    "Mote_Unified": {
+      "pass": false,
+      "tokens": 58,
+      "elapsed": 1.942
+    }
+  },
+  {
+    "idx": 13,
+    "task_id": 62,
+    "Greedy": {
+      "pass": true,
+      "tokens": 15,
+      "elapsed": 0.532
+    },
+    "Mote_G2_Only": {
+      "pass": true,
+      "tokens": 15,
+      "elapsed": 0.637
+    },
+    "Mote_Unified": {
+      "pass": true,
+      "tokens": 15,
+      "elapsed": 0.647
+    }
+  },
+  {
+    "idx": 14,
+    "task_id": 63,
+    "Greedy": {
+      "pass": true,
+      "tokens": 53,
+      "elapsed": 1.866
+    },
+    "Mote_G2_Only": {
+      "pass": true,
+      "tokens": 53,
+      "elapsed": 2.032
+    },
+    "Mote_Unified": {
+      "pass": false,
+      "tokens": 55,
+      "elapsed": 2.33
+    }
+  },
+  {
+    "idx": 15,
+    "task_id": 64,
+    "Greedy": {
+      "pass": true,
+      "tokens": 41,
+      "elapsed": 1.44
+    },
+    "Mote_G2_Only": {
+      "pass": true,
+      "tokens": 41,
+      "elapsed": 1.309
+    },
+    "Mote_Unified": {
+      "pass": true,
+      "tokens": 41,
+      "elapsed": 1.419
+    }
+  },
+  {
+    "idx": 16,
+    "task_id": 65,
+    "Greedy": {
+      "pass": false,
+      "tokens": 23,
+      "elapsed": 0.768
+    },
+    "Mote_G2_Only": {
+      "pass": false,
+      "tokens": 23,
+      "elapsed": 0.792
+    },
+    "Mote_Unified": {
+      "pass": true,
+      "tokens": 30,
+      "elapsed": 1.113
+    }
+  },
+  {
+    "idx": 17,
+    "task_id": 66,
+    "Greedy": {
+      "pass": true,
+      "tokens": 25,
+      "elapsed": 0.811
+    },
+    "Mote_G2_Only": {
+      "pass": true,
+      "tokens": 25,
+      "elapsed": 0.815
+    },
+    "Mote_Unified": {
+      "pass": true,
+      "tokens": 25,
+      "elapsed": 0.939
+    }
+  },
+  {
+    "idx": 18,
+    "task_id": 67,
+    "Greedy": {
+      "pass": false,
+      "tokens": 112,
+      "elapsed": 3.543
+    },
+    "Mote_G2_Only": {
+      "pass": false,
+      "tokens": 112,
+      "elapsed": 3.285
+    },
+    "Mote_Unified": {
+      "pass": false,
+      "tokens": 112,
+      "elapsed": 3.276
+    }
+  },
+  {
+    "idx": 19,
+    "task_id": 68,
+    "Greedy": {
+      "pass": false,
+      "tokens": 48,
+      "elapsed": 1.544
+    },
+    "Mote_G2_Only": {
+      "pass": false,
+      "tokens": 48,
+      "elapsed": 1.483
+    },
+    "Mote_Unified": {
+      "pass": false,
+      "tokens": 48,
+      "elapsed": 1.483
+    }
+  },
+  {
+    "idx": 20,
+    "task_id": 69,
+    "Greedy": {
+      "pass": false,
+      "tokens": 19,
+      "elapsed": 0.628
+    },
+    "Mote_G2_Only": {
+      "pass": false,
+      "tokens": 19,
+      "elapsed": 0.74
+    },
+    "Mote_Unified": {
+      "pass": false,
+      "tokens": 19,
+      "elapsed": 0.743
+    }
+  },
+  {
+    "idx": 21,
+    "task_id": 70,
+    "Greedy": {
+      "pass": true,
+      "tokens": 26,
+      "elapsed": 0.853
+    },
+    "Mote_G2_Only": {
+      "pass": true,
+      "tokens": 26,
+      "elapsed": 0.845
+    },
+    "Mote_Unified": {
+      "pass": true,
+      "tokens": 26,
+      "elapsed": 0.853
+    }
+  },
+  {
+    "idx": 22,
+    "task_id": 71,
+    "Greedy": {
+      "pass": false,
+      "tokens": 105,
+      "elapsed": 3.486
+    },
+    "Mote_G2_Only": {
+      "pass": false,
+      "tokens": 105,
+      "elapsed": 3.211
+    },
+    "Mote_Unified": {
+      "pass": false,
+      "tokens": 105,
+      "elapsed": 3.202
+    }
+  },
+  {
+    "idx": 23,
+    "task_id": 72,
+    "Greedy": {
+      "pass": false,
+      "tokens": 47,
+      "elapsed": 1.512
+    },
+    "Mote_G2_Only": {
+      "pass": false,
+      "tokens": 47,
+      "elapsed": 1.314
+    },
+    "Mote_Unified": {
+      "pass": false,
+      "tokens": 47,
+      "elapsed": 1.315
+    }
+  },
+  {
+    "idx": 24,
+    "task_id": 74,
+    "Greedy": {
+      "pass": false,
+      "tokens": 91,
+      "elapsed": 2.892
+    },
+    "Mote_G2_Only": {
+      "pass": false,
+      "tokens": 91,
+      "elapsed": 2.749
+    },
+    "Mote_Unified": {
+      "pass": false,
+      "tokens": 102,
+      "elapsed": 3.195
+    }
+  },
+  {
+    "idx": 25,
+    "task_id": 75,
+    "Greedy": {
+      "pass": true,
+      "tokens": 34,
+      "elapsed": 1.103
+    },
+    "Mote_G2_Only": {
+      "pass": true,
+      "tokens": 34,
+      "elapsed": 1.079
+    },
+    "Mote_Unified": {
+      "pass": true,
+      "tokens": 34,
+      "elapsed": 1.119
+    }
+  },
+  {
+    "idx": 26,
+    "task_id": 77,
+    "Greedy": {
+      "pass": true,
+      "tokens": 22,
+      "elapsed": 0.733
+    },
+    "Mote_G2_Only": {
+      "pass": true,
+      "tokens": 22,
+      "elapsed": 0.741
+    },
+    "Mote_Unified": {
+      "pass": true,
+      "tokens": 22,
+      "elapsed": 0.706
+    }
+  },
+  {
+    "idx": 27,
+    "task_id": 79,
+    "Greedy": {
+      "pass": true,
+      "tokens": 22,
+      "elapsed": 0.722
+    },
+    "Mote_G2_Only": {
+      "pass": true,
+      "tokens": 22,
+      "elapsed": 0.564
+    },
+    "Mote_Unified": {
+      "pass": true,
+      "tokens": 22,
+      "elapsed": 0.56
+    }
+  },
+  {
+    "idx": 28,
+    "task_id": 80,
+    "Greedy": {
+      "pass": true,
+      "tokens": 33,
+      "elapsed": 1.063
+    },
+    "Mote_G2_Only": {
+      "pass": true,
+      "tokens": 33,
+      "elapsed": 0.943
+    },
+    "Mote_Unified": {
+      "pass": true,
+      "tokens": 33,
+      "elapsed": 0.931
+    }
+  },
+  {
+    "idx": 29,
+    "task_id": 82,
+    "Greedy": {
+      "pass": true,
+      "tokens": 28,
+      "elapsed": 0.916
+    },
+    "Mote_G2_Only": {
+      "pass": true,
+      "tokens": 28,
+      "elapsed": 1.031
+    },
+    "Mote_Unified": {
+      "pass": true,
+      "tokens": 28,
+      "elapsed": 1.038
+    }
+  },
+  {
+    "idx": 30,
+    "task_id": 83,
+    "Greedy": {
+      "pass": false,
+      "tokens": 27,
+      "elapsed": 0.882
+    },
+    "Mote_G2_Only": {
+      "pass": false,
+      "tokens": 27,
+      "elapsed": 0.789
+    },
+    "Mote_Unified": {
+      "pass": false,
+      "tokens": 27,
+      "elapsed": 0.785
+    }
+  },
+  {
+    "idx": 31,
+    "task_id": 84,
+    "Greedy": {
+      "pass": false,
+      "tokens": 42,
+      "elapsed": 1.349
+    },
+    "Mote_G2_Only": {
+      "pass": false,
+      "tokens": 42,
+      "elapsed": 1.068
+    },
+    "Mote_Unified": {
+      "pass": false,
+      "tokens": 42,
+      "elapsed": 1.205
+    }
+  },
+  {
+    "idx": 32,
+    "task_id": 85,
+    "Greedy": {
+      "pass": true,
+      "tokens": 27,
+      "elapsed": 0.88
+    },
+    "Mote_G2_Only": {
+      "pass": true,
+      "tokens": 27,
+      "elapsed": 0.89
+    },
+    "Mote_Unified": {
+      "pass": true,
+      "tokens": 27,
+      "elapsed": 0.89
+    }
+  },
+  {
+    "idx": 33,
+    "task_id": 86,
+    "Greedy": {
+      "pass": false,
+      "tokens": 24,
+      "elapsed": 0.783
+    },
+    "Mote_G2_Only": {
+      "pass": false,
+      "tokens": 24,
+      "elapsed": 0.868
+    },
+    "Mote_Unified": {
+      "pass": false,
+      "tokens": 24,
+      "elapsed": 0.86
+    }
+  },
+  {
+    "idx": 34,
+    "task_id": 87,
+    "Greedy": {
+      "pass": false,
+      "tokens": 34,
+      "elapsed": 1.109
+    },
+    "Mote_G2_Only": {
+      "pass": false,
+      "tokens": 34,
+      "elapsed": 0.963
+    },
+    "Mote_Unified": {
+      "pass": false,
+      "tokens": 34,
+      "elapsed": 0.961
+    }
+  },
+  {
+    "idx": 35,
+    "task_id": 88,
+    "Greedy": {
+      "pass": true,
+      "tokens": 22,
+      "elapsed": 0.742
+    },
+    "Mote_G2_Only": {
+      "pass": true,
+      "tokens": 22,
+      "elapsed": 0.754
+    },
+    "Mote_Unified": {
+      "pass": true,
+      "tokens": 22,
+      "elapsed": 0.748
+    }
+  },
+  {
+    "idx": 36,
+    "task_id": 89,
+    "Greedy": {
+      "pass": false,
+      "tokens": 27,
+      "elapsed": 0.878
+    },
+    "Mote_G2_Only": {
+      "pass": false,
+      "tokens": 27,
+      "elapsed": 0.972
+    },
+    "Mote_Unified": {
+      "pass": false,
+      "tokens": 24,
+      "elapsed": 0.983
+    }
+  },
+  {
+    "idx": 37,
+    "task_id": 90,
+    "Greedy": {
+      "pass": true,
+      "tokens": 21,
+      "elapsed": 0.69
+    },
+    "Mote_G2_Only": {
+      "pass": true,
+      "tokens": 21,
+      "elapsed": 0.68
+    },
+    "Mote_Unified": {
+      "pass": true,
+      "tokens": 21,
+      "elapsed": 0.672
+    }
+  },
+  {
+    "idx": 38,
+    "task_id": 91,
+    "Greedy": {
+      "pass": false,
+      "tokens": 19,
+      "elapsed": 0.63
+    },
+    "Mote_G2_Only": {
+      "pass": false,
+      "tokens": 19,
+      "elapsed": 0.73
+    },
+    "Mote_Unified": {
+      "pass": false,
+      "tokens": 19,
+      "elapsed": 0.789
+    }
+  },
+  {
+    "idx": 39,
+    "task_id": 92,
+    "Greedy": {
+      "pass": false,
+      "tokens": 34,
+      "elapsed": 1.095
+    },
+    "Mote_G2_Only": {
+      "pass": false,
+      "tokens": 34,
+      "elapsed": 1.315
+    },
+    "Mote_Unified": {
+      "pass": false,
+      "tokens": 28,
+      "elapsed": 1.115
+    }
+  },
+  {
+    "idx": 40,
+    "task_id": 93,
+    "Greedy": {
+      "pass": false,
+      "tokens": 14,
+      "elapsed": 0.473
+    },
+    "Mote_G2_Only": {
+      "pass": false,
+      "tokens": 14,
+      "elapsed": 0.447
+    },
+    "Mote_Unified": {
+      "pass": false,
+      "tokens": 14,
+      "elapsed": 0.449
+    }
+  },
+  {
+    "idx": 41,
+    "task_id": 94,
+    "Greedy": {
+      "pass": true,
+      "tokens": 53,
+      "elapsed": 1.699
+    },
+    "Mote_G2_Only": {
+      "pass": true,
+      "tokens": 53,
+      "elapsed": 1.431
+    },
+    "Mote_Unified": {
+      "pass": true,
+      "tokens": 53,
+      "elapsed": 1.432
+    }
+  },
+  {
+    "idx": 42,
+    "task_id": 95,
+    "Greedy": {
+      "pass": true,
+      "tokens": 37,
+      "elapsed": 1.189
+    },
+    "Mote_G2_Only": {
+      "pass": true,
+      "tokens": 37,
+      "elapsed": 1.283
+    },
+    "Mote_Unified": {
+      "pass": true,
+      "tokens": 37,
+      "elapsed": 1.278
+    }
+  },
+  {
+    "idx": 43,
+    "task_id": 96,
+    "Greedy": {
+      "pass": true,
+      "tokens": 89,
+      "elapsed": 2.832
+    },
+    "Mote_G2_Only": {
+      "pass": true,
+      "tokens": 89,
+      "elapsed": 2.438
+    },
+    "Mote_Unified": {
+      "pass": true,
+      "tokens": 89,
+      "elapsed": 2.397
+    }
+  },
+  {
+    "idx": 44,
+    "task_id": 97,
+    "Greedy": {
+      "pass": true,
+      "tokens": 80,
+      "elapsed": 2.588
+    },
+    "Mote_G2_Only": {
+      "pass": true,
+      "tokens": 80,
+      "elapsed": 2.335
+    },
+    "Mote_Unified": {
+      "pass": true,
+      "tokens": 80,
+      "elapsed": 2.66
+    }
+  },
+  {
+    "idx": 45,
+    "task_id": 98,
+    "Greedy": {
+      "pass": true,
+      "tokens": 23,
+      "elapsed": 0.769
+    },
+    "Mote_G2_Only": {
+      "pass": true,
+      "tokens": 23,
+      "elapsed": 0.808
+    },
+    "Mote_Unified": {
+      "pass": true,
+      "tokens": 23,
+      "elapsed": 0.819
+    }
+  },
+  {
+    "idx": 46,
+    "task_id": 99,
+    "Greedy": {
+      "pass": true,
+      "tokens": 18,
+      "elapsed": 0.609
+    },
+    "Mote_G2_Only": {
+      "pass": true,
+      "tokens": 18,
+      "elapsed": 0.701
+    },
+    "Mote_Unified": {
+      "pass": true,
+      "tokens": 18,
+      "elapsed": 0.691
+    }
+  },
+  {
+    "idx": 47,
+    "task_id": 100,
+    "Greedy": {
+      "pass": true,
+      "tokens": 39,
+      "elapsed": 1.25
+    },
+    "Mote_G2_Only": {
+      "pass": true,
+      "tokens": 39,
+      "elapsed": 1.257
+    },
+    "Mote_Unified": {
+      "pass": true,
+      "tokens": 39,
+      "elapsed": 1.305
+    }
+  },
+  {
+    "idx": 48,
+    "task_id": 101,
+    "Greedy": {
+      "pass": true,
+      "tokens": 21,
+      "elapsed": 0.691
+    },
+    "Mote_G2_Only": {
+      "pass": true,
+      "tokens": 21,
+      "elapsed": 0.726
+    },
+    "Mote_Unified": {
+      "pass": true,
+      "tokens": 21,
+      "elapsed": 0.726
+    }
+  },
+  {
+    "idx": 49,
+    "task_id": 102,
+    "Greedy": {
+      "pass": true,
+      "tokens": 48,
+      "elapsed": 1.548
+    },
+    "Mote_G2_Only": {
+      "pass": true,
+      "tokens": 48,
+      "elapsed": 1.71
+    },
+    "Mote_Unified": {
+      "pass": true,
+      "tokens": 48,
+      "elapsed": 1.705
+    }
+  }
+]

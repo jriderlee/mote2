@@ -1,0 +1,1102 @@
+[
+  {
+    "idx": 0,
+    "task_id": 11,
+    "Greedy": {
+      "pass": false,
+      "tokens": 70,
+      "elapsed": 2.239,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "pass": false,
+      "tokens": 70,
+      "elapsed": 3.757,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "pass": false,
+      "tokens": 70,
+      "elapsed": 2.216,
+      "forks": 0
+    }
+  },
+  {
+    "idx": 1,
+    "task_id": 12,
+    "Greedy": {
+      "pass": false,
+      "tokens": 48,
+      "elapsed": 1.581,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "pass": true,
+      "tokens": 66,
+      "elapsed": 3.064,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "pass": true,
+      "tokens": 66,
+      "elapsed": 2.283,
+      "forks": 3
+    }
+  },
+  {
+    "idx": 2,
+    "task_id": 14,
+    "Greedy": {
+      "pass": false,
+      "tokens": 23,
+      "elapsed": 0.754,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "pass": false,
+      "tokens": 23,
+      "elapsed": 1.209,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "pass": false,
+      "tokens": 23,
+      "elapsed": 0.756,
+      "forks": 0
+    }
+  },
+  {
+    "idx": 3,
+    "task_id": 16,
+    "Greedy": {
+      "pass": true,
+      "tokens": 49,
+      "elapsed": 1.607,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "pass": true,
+      "tokens": 49,
+      "elapsed": 2.35,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "pass": true,
+      "tokens": 49,
+      "elapsed": 1.596,
+      "forks": 0
+    }
+  },
+  {
+    "idx": 4,
+    "task_id": 17,
+    "Greedy": {
+      "pass": true,
+      "tokens": 20,
+      "elapsed": 0.671,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "pass": true,
+      "tokens": 20,
+      "elapsed": 0.944,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "pass": true,
+      "tokens": 20,
+      "elapsed": 0.659,
+      "forks": 0
+    }
+  },
+  {
+    "idx": 5,
+    "task_id": 18,
+    "Greedy": {
+      "pass": true,
+      "tokens": 33,
+      "elapsed": 1.075,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "pass": true,
+      "tokens": 33,
+      "elapsed": 1.465,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "pass": true,
+      "tokens": 33,
+      "elapsed": 1.138,
+      "forks": 1
+    }
+  },
+  {
+    "idx": 6,
+    "task_id": 19,
+    "Greedy": {
+      "pass": true,
+      "tokens": 20,
+      "elapsed": 0.661,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "pass": true,
+      "tokens": 20,
+      "elapsed": 0.902,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "pass": true,
+      "tokens": 20,
+      "elapsed": 0.664,
+      "forks": 0
+    }
+  },
+  {
+    "idx": 7,
+    "task_id": 20,
+    "Greedy": {
+      "pass": true,
+      "tokens": 21,
+      "elapsed": 0.692,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "pass": true,
+      "tokens": 39,
+      "elapsed": 2.099,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "pass": true,
+      "tokens": 39,
+      "elapsed": 1.323,
+      "forks": 1
+    }
+  },
+  {
+    "idx": 8,
+    "task_id": 56,
+    "Greedy": {
+      "pass": true,
+      "tokens": 28,
+      "elapsed": 0.917,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "pass": true,
+      "tokens": 28,
+      "elapsed": 1.374,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "pass": true,
+      "tokens": 28,
+      "elapsed": 0.977,
+      "forks": 1
+    }
+  },
+  {
+    "idx": 9,
+    "task_id": 57,
+    "Greedy": {
+      "pass": false,
+      "tokens": 33,
+      "elapsed": 1.072,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "pass": false,
+      "tokens": 33,
+      "elapsed": 1.604,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "pass": false,
+      "tokens": 33,
+      "elapsed": 1.135,
+      "forks": 1
+    }
+  },
+  {
+    "idx": 10,
+    "task_id": 58,
+    "Greedy": {
+      "pass": true,
+      "tokens": 23,
+      "elapsed": 0.755,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "pass": true,
+      "tokens": 23,
+      "elapsed": 1.053,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "pass": true,
+      "tokens": 23,
+      "elapsed": 0.752,
+      "forks": 0
+    }
+  },
+  {
+    "idx": 11,
+    "task_id": 59,
+    "Greedy": {
+      "pass": false,
+      "tokens": 25,
+      "elapsed": 0.82,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "pass": false,
+      "tokens": 35,
+      "elapsed": 1.554,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "pass": true,
+      "tokens": 35,
+      "elapsed": 1.262,
+      "forks": 2
+    }
+  },
+  {
+    "idx": 12,
+    "task_id": 61,
+    "Greedy": {
+      "pass": false,
+      "tokens": 41,
+      "elapsed": 1.323,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "pass": false,
+      "tokens": 64,
+      "elapsed": 2.949,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "pass": false,
+      "tokens": 58,
+      "elapsed": 2.127,
+      "forks": 4
+    }
+  },
+  {
+    "idx": 13,
+    "task_id": 62,
+    "Greedy": {
+      "pass": true,
+      "tokens": 15,
+      "elapsed": 0.505,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "pass": true,
+      "tokens": 15,
+      "elapsed": 0.691,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "pass": true,
+      "tokens": 15,
+      "elapsed": 0.504,
+      "forks": 0
+    }
+  },
+  {
+    "idx": 14,
+    "task_id": 63,
+    "Greedy": {
+      "pass": true,
+      "tokens": 53,
+      "elapsed": 1.726,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "pass": false,
+      "tokens": 92,
+      "elapsed": 4.043,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "pass": false,
+      "tokens": 55,
+      "elapsed": 1.893,
+      "forks": 2
+    }
+  },
+  {
+    "idx": 15,
+    "task_id": 64,
+    "Greedy": {
+      "pass": true,
+      "tokens": 41,
+      "elapsed": 1.345,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "pass": true,
+      "tokens": 41,
+      "elapsed": 1.87,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "pass": true,
+      "tokens": 41,
+      "elapsed": 1.395,
+      "forks": 1
+    }
+  },
+  {
+    "idx": 16,
+    "task_id": 65,
+    "Greedy": {
+      "pass": false,
+      "tokens": 23,
+      "elapsed": 0.763,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "pass": true,
+      "tokens": 50,
+      "elapsed": 2.214,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "pass": true,
+      "tokens": 30,
+      "elapsed": 1.057,
+      "forks": 1
+    }
+  },
+  {
+    "idx": 17,
+    "task_id": 66,
+    "Greedy": {
+      "pass": true,
+      "tokens": 25,
+      "elapsed": 0.819,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "pass": true,
+      "tokens": 25,
+      "elapsed": 1.119,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "pass": true,
+      "tokens": 25,
+      "elapsed": 0.885,
+      "forks": 1
+    }
+  },
+  {
+    "idx": 18,
+    "task_id": 67,
+    "Greedy": {
+      "pass": false,
+      "tokens": 112,
+      "elapsed": 3.558,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "pass": false,
+      "tokens": 107,
+      "elapsed": 4.875,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "pass": false,
+      "tokens": 112,
+      "elapsed": 3.648,
+      "forks": 0
+    }
+  },
+  {
+    "idx": 19,
+    "task_id": 68,
+    "Greedy": {
+      "pass": false,
+      "tokens": 48,
+      "elapsed": 1.539,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "pass": false,
+      "tokens": 48,
+      "elapsed": 2.196,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "pass": false,
+      "tokens": 48,
+      "elapsed": 1.529,
+      "forks": 0
+    }
+  },
+  {
+    "idx": 20,
+    "task_id": 69,
+    "Greedy": {
+      "pass": false,
+      "tokens": 19,
+      "elapsed": 0.631,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "pass": false,
+      "tokens": 19,
+      "elapsed": 0.955,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "pass": false,
+      "tokens": 19,
+      "elapsed": 0.625,
+      "forks": 0
+    }
+  },
+  {
+    "idx": 21,
+    "task_id": 70,
+    "Greedy": {
+      "pass": true,
+      "tokens": 26,
+      "elapsed": 0.852,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "pass": true,
+      "tokens": 26,
+      "elapsed": 1.461,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "pass": true,
+      "tokens": 26,
+      "elapsed": 0.846,
+      "forks": 0
+    }
+  },
+  {
+    "idx": 22,
+    "task_id": 71,
+    "Greedy": {
+      "pass": false,
+      "tokens": 105,
+      "elapsed": 3.324,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "pass": false,
+      "tokens": 105,
+      "elapsed": 4.762,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "pass": false,
+      "tokens": 105,
+      "elapsed": 3.32,
+      "forks": 0
+    }
+  },
+  {
+    "idx": 23,
+    "task_id": 72,
+    "Greedy": {
+      "pass": false,
+      "tokens": 47,
+      "elapsed": 1.513,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "pass": false,
+      "tokens": 21,
+      "elapsed": 1.93,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "pass": false,
+      "tokens": 47,
+      "elapsed": 1.563,
+      "forks": 1
+    }
+  },
+  {
+    "idx": 24,
+    "task_id": 74,
+    "Greedy": {
+      "pass": false,
+      "tokens": 91,
+      "elapsed": 2.928,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "pass": false,
+      "tokens": 127,
+      "elapsed": 5.574,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "pass": false,
+      "tokens": 102,
+      "elapsed": 3.482,
+      "forks": 4
+    }
+  },
+  {
+    "idx": 25,
+    "task_id": 75,
+    "Greedy": {
+      "pass": true,
+      "tokens": 34,
+      "elapsed": 1.102,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "pass": true,
+      "tokens": 58,
+      "elapsed": 2.56,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "pass": true,
+      "tokens": 34,
+      "elapsed": 1.095,
+      "forks": 0
+    }
+  },
+  {
+    "idx": 26,
+    "task_id": 77,
+    "Greedy": {
+      "pass": true,
+      "tokens": 22,
+      "elapsed": 0.729,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "pass": true,
+      "tokens": 22,
+      "elapsed": 0.99,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "pass": true,
+      "tokens": 22,
+      "elapsed": 0.718,
+      "forks": 0
+    }
+  },
+  {
+    "idx": 27,
+    "task_id": 79,
+    "Greedy": {
+      "pass": true,
+      "tokens": 22,
+      "elapsed": 0.717,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "pass": true,
+      "tokens": 22,
+      "elapsed": 0.987,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "pass": true,
+      "tokens": 22,
+      "elapsed": 0.719,
+      "forks": 0
+    }
+  },
+  {
+    "idx": 28,
+    "task_id": 80,
+    "Greedy": {
+      "pass": true,
+      "tokens": 33,
+      "elapsed": 1.065,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "pass": true,
+      "tokens": 33,
+      "elapsed": 1.636,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "pass": true,
+      "tokens": 33,
+      "elapsed": 1.062,
+      "forks": 0
+    }
+  },
+  {
+    "idx": 29,
+    "task_id": 82,
+    "Greedy": {
+      "pass": true,
+      "tokens": 28,
+      "elapsed": 0.912,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "pass": true,
+      "tokens": 28,
+      "elapsed": 1.25,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "pass": true,
+      "tokens": 28,
+      "elapsed": 0.908,
+      "forks": 0
+    }
+  },
+  {
+    "idx": 30,
+    "task_id": 83,
+    "Greedy": {
+      "pass": false,
+      "tokens": 27,
+      "elapsed": 0.875,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "pass": false,
+      "tokens": 27,
+      "elapsed": 1.251,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "pass": false,
+      "tokens": 27,
+      "elapsed": 0.877,
+      "forks": 0
+    }
+  },
+  {
+    "idx": 31,
+    "task_id": 84,
+    "Greedy": {
+      "pass": false,
+      "tokens": 42,
+      "elapsed": 1.343,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "pass": false,
+      "tokens": 42,
+      "elapsed": 1.926,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "pass": false,
+      "tokens": 42,
+      "elapsed": 1.406,
+      "forks": 1
+    }
+  },
+  {
+    "idx": 32,
+    "task_id": 85,
+    "Greedy": {
+      "pass": true,
+      "tokens": 27,
+      "elapsed": 0.883,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "pass": true,
+      "tokens": 27,
+      "elapsed": 1.21,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "pass": true,
+      "tokens": 27,
+      "elapsed": 0.875,
+      "forks": 0
+    }
+  },
+  {
+    "idx": 33,
+    "task_id": 86,
+    "Greedy": {
+      "pass": false,
+      "tokens": 24,
+      "elapsed": 0.78,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "pass": false,
+      "tokens": 24,
+      "elapsed": 1.236,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "pass": false,
+      "tokens": 24,
+      "elapsed": 0.781,
+      "forks": 0
+    }
+  },
+  {
+    "idx": 34,
+    "task_id": 87,
+    "Greedy": {
+      "pass": false,
+      "tokens": 34,
+      "elapsed": 1.116,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "pass": false,
+      "tokens": 34,
+      "elapsed": 1.566,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "pass": false,
+      "tokens": 34,
+      "elapsed": 1.104,
+      "forks": 0
+    }
+  },
+  {
+    "idx": 35,
+    "task_id": 88,
+    "Greedy": {
+      "pass": true,
+      "tokens": 22,
+      "elapsed": 0.738,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "pass": true,
+      "tokens": 22,
+      "elapsed": 1.041,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "pass": true,
+      "tokens": 22,
+      "elapsed": 0.732,
+      "forks": 0
+    }
+  },
+  {
+    "idx": 36,
+    "task_id": 89,
+    "Greedy": {
+      "pass": false,
+      "tokens": 27,
+      "elapsed": 0.878,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "pass": false,
+      "tokens": 26,
+      "elapsed": 1.196,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "pass": false,
+      "tokens": 24,
+      "elapsed": 0.848,
+      "forks": 1
+    }
+  },
+  {
+    "idx": 37,
+    "task_id": 90,
+    "Greedy": {
+      "pass": true,
+      "tokens": 21,
+      "elapsed": 0.7,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "pass": true,
+      "tokens": 21,
+      "elapsed": 2.494,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "pass": true,
+      "tokens": 21,
+      "elapsed": 0.687,
+      "forks": 0
+    }
+  },
+  {
+    "idx": 38,
+    "task_id": 91,
+    "Greedy": {
+      "pass": false,
+      "tokens": 19,
+      "elapsed": 0.641,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "pass": false,
+      "tokens": 19,
+      "elapsed": 0.868,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "pass": false,
+      "tokens": 19,
+      "elapsed": 0.695,
+      "forks": 1
+    }
+  },
+  {
+    "idx": 39,
+    "task_id": 92,
+    "Greedy": {
+      "pass": false,
+      "tokens": 34,
+      "elapsed": 1.1,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "pass": false,
+      "tokens": 34,
+      "elapsed": 1.503,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "pass": false,
+      "tokens": 28,
+      "elapsed": 1.042,
+      "forks": 2
+    }
+  },
+  {
+    "idx": 40,
+    "task_id": 93,
+    "Greedy": {
+      "pass": false,
+      "tokens": 14,
+      "elapsed": 0.472,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "pass": false,
+      "tokens": 14,
+      "elapsed": 0.648,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "pass": false,
+      "tokens": 14,
+      "elapsed": 0.474,
+      "forks": 0
+    }
+  },
+  {
+    "idx": 41,
+    "task_id": 94,
+    "Greedy": {
+      "pass": true,
+      "tokens": 53,
+      "elapsed": 1.687,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "pass": true,
+      "tokens": 54,
+      "elapsed": 2.462,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "pass": true,
+      "tokens": 53,
+      "elapsed": 1.685,
+      "forks": 0
+    }
+  },
+  {
+    "idx": 42,
+    "task_id": 95,
+    "Greedy": {
+      "pass": true,
+      "tokens": 37,
+      "elapsed": 1.186,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "pass": true,
+      "tokens": 37,
+      "elapsed": 1.631,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "pass": true,
+      "tokens": 37,
+      "elapsed": 1.19,
+      "forks": 0
+    }
+  },
+  {
+    "idx": 43,
+    "task_id": 96,
+    "Greedy": {
+      "pass": true,
+      "tokens": 89,
+      "elapsed": 2.81,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "pass": true,
+      "tokens": 47,
+      "elapsed": 3.964,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "pass": true,
+      "tokens": 89,
+      "elapsed": 2.814,
+      "forks": 0
+    }
+  },
+  {
+    "idx": 44,
+    "task_id": 97,
+    "Greedy": {
+      "pass": true,
+      "tokens": 80,
+      "elapsed": 2.555,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "pass": true,
+      "tokens": 82,
+      "elapsed": 3.658,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "pass": true,
+      "tokens": 80,
+      "elapsed": 2.81,
+      "forks": 4
+    }
+  },
+  {
+    "idx": 45,
+    "task_id": 98,
+    "Greedy": {
+      "pass": true,
+      "tokens": 23,
+      "elapsed": 0.759,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "pass": true,
+      "tokens": 23,
+      "elapsed": 1.045,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "pass": true,
+      "tokens": 23,
+      "elapsed": 0.818,
+      "forks": 1
+    }
+  },
+  {
+    "idx": 46,
+    "task_id": 99,
+    "Greedy": {
+      "pass": true,
+      "tokens": 18,
+      "elapsed": 0.597,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "pass": true,
+      "tokens": 18,
+      "elapsed": 1.418,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "pass": true,
+      "tokens": 18,
+      "elapsed": 0.594,
+      "forks": 0
+    }
+  },
+  {
+    "idx": 47,
+    "task_id": 100,
+    "Greedy": {
+      "pass": true,
+      "tokens": 39,
+      "elapsed": 1.272,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "pass": true,
+      "tokens": 39,
+      "elapsed": 1.771,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "pass": true,
+      "tokens": 39,
+      "elapsed": 1.317,
+      "forks": 1
+    }
+  },
+  {
+    "idx": 48,
+    "task_id": 101,
+    "Greedy": {
+      "pass": true,
+      "tokens": 21,
+      "elapsed": 0.693,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "pass": true,
+      "tokens": 21,
+      "elapsed": 0.961,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "pass": true,
+      "tokens": 21,
+      "elapsed": 0.691,
+      "forks": 0
+    }
+  },
+  {
+    "idx": 49,
+    "task_id": 102,
+    "Greedy": {
+      "pass": true,
+      "tokens": 48,
+      "elapsed": 1.532,
+      "forks": 0
+    },
+    "Beam_B2": {
+      "pass": false,
+      "tokens": 76,
+      "elapsed": 4.242,
+      "forks": 0
+    },
+    "Mote_D5": {
+      "pass": true,
+      "tokens": 48,
+      "elapsed": 1.549,
+      "forks": 0
+    }
+  }
+]
