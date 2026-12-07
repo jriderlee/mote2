@@ -21,7 +21,7 @@ from .runlog import RunLog
 from .stats import first_divergence
 
 GenerateFn = Callable[..., dict]
-COUNTER_KEYS = ("gear2", "gear3", "drafted", "accepted", "overturns")
+COUNTER_KEYS = ("gear2", "gear3", "gear3_cuts", "drafted", "accepted", "overturns")
 
 
 def arm_order(task_id: int, names: Sequence[str], seed: int) -> list[str]:
@@ -61,6 +61,8 @@ def run_problem(
                 rec[k] = int(first[k])
         if "draft_sec" in first:
             rec["draft_sec"] = median(float(r["draft_sec"]) for r in runs[name])
+        if "trace" in first:
+            rec["trace"] = first["trace"]
         out[name] = rec
     return order, out
 
@@ -77,7 +79,8 @@ def run_eval(
     seed: int,
     baseline: str,
     lossless_arms: Sequence[str] = (),
-    diagnose_fn: Optional[Callable[[Any, list, list, int], dict]] = None,
+    equivalences: Optional[dict[str, str]] = None,
+    diagnose_fn: Optional[Callable[[Any, dict, dict, int, dict], dict]] = None,
     probe_fn: Optional[Callable[[], dict]] = None,
     probe_every: int = 10,
     on_problem: Optional[Callable[[int, dict], None]] = None,
@@ -85,6 +88,14 @@ def run_eval(
 ) -> None:
     if baseline not in arms:
         raise ValueError(f"baseline {baseline!r} is not one of the arms")
+    # equivalences: arm -> the arm whose tokens it must reproduce (lossless_arms = shorthand for -> baseline)
+    equiv = dict(equivalences or {})
+    for n in lossless_arms:
+        if n != baseline:
+            equiv.setdefault(n, baseline)
+    for a, r in equiv.items():
+        if a not in arms or r not in arms:
+            raise ValueError(f"equivalence {a!r} -> {r!r} names an arm not in this run")
     done = runlog.done_task_ids()
 
     def probe(tag: str) -> None:
@@ -104,12 +115,15 @@ def run_eval(
 
         base_ids = res[baseline]["ids"]
         for name, rec in res.items():
-            if name == baseline:
-                continue
-            pos = first_divergence(base_ids, rec["ids"])
-            rec["diverges_at"] = pos
-            if pos is not None and name in lossless_arms and diagnose_fn is not None:
-                rec["divergence"] = diagnose_fn(inp, base_ids, rec["ids"], pos)
+            if name != baseline:
+                rec["diverges_at"] = first_divergence(base_ids, rec["ids"])
+        for name, ref in equiv.items():
+            rec = res[name]
+            pos = first_divergence(res[ref]["ids"], rec["ids"])
+            rec["equiv_ref"] = ref
+            rec["equiv_diverges_at"] = pos
+            if pos is not None and diagnose_fn is not None:
+                rec["divergence"] = diagnose_fn(inp, res[ref], rec, pos, arms[name])
 
         record = {
             "type": "problem", "idx": idx, "task_id": task_id, "split": item.get("split"),

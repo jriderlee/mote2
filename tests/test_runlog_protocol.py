@@ -100,7 +100,7 @@ def test_run_eval_end_to_end_with_resume(tmp_path):
     }
     gaps = []
 
-    def diagnose(inp, base_ids, arm_ids, pos):
+    def diagnose(inp, ref_rec, arm_rec, pos, cfg):
         gaps.append(pos)
         return {"pos": pos, "top2_gap": 0.01}
 

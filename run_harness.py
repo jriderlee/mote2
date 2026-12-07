@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""Stage 0 harness: runs MBPP through the UNCHANGED milestone8 engine with a
-trustworthy protocol (seeded arm order, timing reps, thermal probes, saved
-token IDs, lossless-divergence diagnosis). Summarize with report.py.
+"""Evaluation harness: runs MBPP through the Mote engine (src/lw_llm_lab/mote)
+with a trustworthy protocol (seeded arm order, timing reps, thermal probes,
+saved token IDs + gate traces, divergence diagnosis). Summarize with report.py.
+
+Arms named like the Stage 0 ones run with gear3_aware_acceptance=False, i.e.
+exactly milestone8's behavior; *_Fixed arms run with the Stage 1 fix.
 
 Examples
-  # Goalpost run: reproduce the old first-50 greedy numbers + lossless audit
-  uv run python run_harness.py --pool test --limit 50 --reps 1 --out runs/s0_repro50.jsonl
-  # Full timing run on the test split
-  uv run python run_harness.py --pool test --reps 3 --out runs/s0_test257.jsonl
+  # Stage 1 goalpost run (fidelity vs Stage 0 + fixed-Unified equivalence)
+  uv run python run_harness.py --pool tune --reps 1 --arms stage1 --out runs/s1_tune170.jsonl
+  uv run python report.py runs/s1_tune170.jsonl --reference-run runs/s0_tune170.jsonl
 """
 from __future__ import annotations
 
@@ -25,27 +27,63 @@ sys.path.insert(0, str(ROOT / "src"))
 from lw_llm_lab.evalkit import mbpp, protocol  # noqa: E402
 from lw_llm_lab.evalkit.runlog import RunLog  # noqa: E402
 
-ENGINE_FILE = ROOT / "milestone8_mote_v2_eval.py"
+ENGINE_FILES = [ROOT / "src/lw_llm_lab/mote" / f for f in ("core.py", "engine.py", "load.py")]
 
-# Arm configs are passed straight to milestone8.generate_mote_v2(**cfg).
+# Arm configs are passed straight to MoteEngine.generate(**cfg).
+_OLD = dict(gear3_aware_acceptance=False)    # milestone8 gating (the bug)
+_FIX = dict(gear3_aware_acceptance=True)     # Stage 1 gating
 ARM_REGISTRY: dict[str, dict] = {
-    "Greedy":            dict(enable_gear2=False, enable_gear3=False),
-    "MoteV2_G2_D4":      dict(enable_gear2=True, enable_gear3=False, num_drafts=4, h_low=0.8),
-    "MoteV2_G2_D3":      dict(enable_gear2=True, enable_gear3=False, num_drafts=3, h_low=0.6),
-    "MoteV2_G3_Only":    dict(enable_gear2=False, enable_gear3=True, h_high=1.2, beta_margin=0.15),
-    "MoteV2_Unified_D4": dict(enable_gear2=True, enable_gear3=True, num_drafts=4, h_low=0.8, h_high=1.2, beta_margin=0.15),
-    "MoteV2_Unified_D3": dict(enable_gear2=True, enable_gear3=True, num_drafts=3, h_low=0.6, h_high=1.2, beta_margin=0.15),
+    "Greedy":                  dict(enable_gear2=False, enable_gear3=False),
+    "MoteV2_G2_D4":            dict(enable_gear2=True, enable_gear3=False, num_drafts=4, h_low=0.8),
+    "MoteV2_G2_D3":            dict(enable_gear2=True, enable_gear3=False, num_drafts=3, h_low=0.6),
+    "MoteV2_G3_Only":          dict(enable_gear2=False, enable_gear3=True, h_high=1.2, beta_margin=0.15),
+    "MoteV2_Unified_D4":       dict(enable_gear2=True, enable_gear3=True, num_drafts=4, h_low=0.8, h_high=1.2, beta_margin=0.15, **_OLD),
+    "MoteV2_Unified_D3":       dict(enable_gear2=True, enable_gear3=True, num_drafts=3, h_low=0.6, h_high=1.2, beta_margin=0.15, **_OLD),
+    "MoteV2_Unified_D4_Fixed": dict(enable_gear2=True, enable_gear3=True, num_drafts=4, h_low=0.8, h_high=1.2, beta_margin=0.15, **_FIX),
+    "MoteV2_Unified_D3_Fixed": dict(enable_gear2=True, enable_gear3=True, num_drafts=3, h_low=0.6, h_high=1.2, beta_margin=0.15, **_FIX),
 }
-DEFAULT_ARMS = "Greedy,MoteV2_G2_D4,MoteV2_Unified_D4"   # same three arms as results_1_5b_mote_v2_mbpp.json
+PRESETS = {
+    "stage0": "Greedy,MoteV2_G2_D4,MoteV2_Unified_D4",   # same three arms as results_1_5b_mote_v2_mbpp.json
+    "stage1": "Greedy,MoteV2_G2_D4,MoteV2_Unified_D4,MoteV2_G3_Only,MoteV2_Unified_D4_Fixed,MoteV2_Unified_D3_Fixed",
+}
+DEFAULT_ARMS = "stage0"
+ENGINE_DEFAULTS = dict(enable_gear2=True, enable_gear3=True, num_drafts=3, h_low=0.6, h_high=1.2, beta_margin=0.15,
+                       num_branches=2, lookahead_depth=5, gear3_aware_acceptance=False)
 PROBE_TASK = ("Write a function fib(n) that returns the n-th Fibonacci number.", ["assert fib(10) == 55"])
 
 
-def lossless_arms_of(arms: dict[str, dict]) -> list[str]:
-    """Gear 2 alone is lossless by construction (Gear 1 trivially so). generate_mote_v2 defaults enable_gear3=True."""
-    return [n for n, c in arms.items() if not c.get("enable_gear3", True)]
+def full_cfg(cfg: dict) -> dict:
+    return {**ENGINE_DEFAULTS, **cfg}
+
+
+def equivalences_of(arms: dict[str, dict], baseline: str) -> dict[str, str]:
+    """Which arm each arm must reproduce token-for-token (up to FP16 ties).
+
+    - Gear 2 without Gear 3 is lossless: must equal the (greedy) baseline.
+    - Gear 2 + Gear 3 with the fix must equal the Gear-3-only arm with the same
+      Gear-3 settings. Old-gating Unified arms claim nothing (that is the bug).
+    """
+    g3_keys = ("h_high", "beta_margin", "num_branches", "lookahead_depth")
+    b = full_cfg(arms[baseline])
+    out: dict[str, str] = {}
+    for name, c in arms.items():
+        f = full_cfg(c)
+        if name == baseline or not f["enable_gear2"]:
+            continue
+        if not f["enable_gear3"]:
+            if not b["enable_gear2"] and not b["enable_gear3"]:
+                out[name] = baseline
+        elif f["gear3_aware_acceptance"]:
+            for r, rc in arms.items():
+                g = full_cfg(rc)
+                if not g["enable_gear2"] and g["enable_gear3"] and all(g[k] == f[k] for k in g3_keys):
+                    out[name] = r
+                    break
+    return out
 
 
 def select_arms(spec: str, baseline: str) -> dict[str, dict]:
+    spec = PRESETS.get(spec, spec)
     names = [s.strip() for s in spec.split(",") if s.strip()]
     unknown = [n for n in names if n not in ARM_REGISTRY]
     if unknown:
@@ -70,12 +108,13 @@ def parse_args(argv=None) -> argparse.Namespace:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--pool", choices=["tune", "test"], required=True)
     ap.add_argument("--limit", type=int, default=None, help="first N problems of the pool (dataset order)")
-    ap.add_argument("--arms", default=DEFAULT_ARMS, help=f"comma list from {list(ARM_REGISTRY)}")
+    ap.add_argument("--arms", default=DEFAULT_ARMS, help=f"preset {list(PRESETS)} or comma list from {list(ARM_REGISTRY)}")
     ap.add_argument("--baseline", default="Greedy")
     ap.add_argument("--reps", type=int, default=3, help="timing repetitions per arm per problem")
     ap.add_argument("--seed", type=int, default=0, help="seeds the per-problem arm order")
     ap.add_argument("--max-new-tokens", type=int, default=384)
     ap.add_argument("--probe-every", type=int, default=10)
+    ap.add_argument("--near-tie", type=float, default=0.25, help="top-2 logit gap counted as an FP16 tie")
     ap.add_argument("--out", required=True, help="JSONL run log (re-running the same command resumes it)")
     return ap.parse_args(argv)
 
@@ -83,27 +122,29 @@ def parse_args(argv=None) -> argparse.Namespace:
 def main(argv=None) -> None:
     args = parse_args(argv)
     arms = select_arms(args.arms, args.baseline)
-    lossless = lossless_arms_of(arms)
-    engine_sha = sha256_file(ENGINE_FILE)
+    equivalences = equivalences_of(arms, args.baseline)
+    engine_sha = hashlib.sha256(b"".join(f.read_bytes() for f in ENGINE_FILES)).hexdigest()[:16]
 
-    # Importing milestone8 loads Qwen + the MTP head + the shortlist (its module-level code).
-    sys.path.insert(0, str(ROOT))
     import torch
     import torch.nn.functional as F
     import transformers
-    import milestone8_mote_v2_eval as m8
+    from lw_llm_lab.evalkit.divergence import classify_decisions
+    from lw_llm_lab.mote.load import MODEL_ID, MTP_CKPT_PATH, format_mbpp_prompt, load_mote
+
+    engine, tokenizer = load_mote(MODEL_ID, str(ROOT / MTP_CKPT_PATH))
 
     problems = mbpp.load_problems(args.pool, args.limit)
     if args.pool == "test":
         mbpp.assert_disjoint(mbpp.load_problems("tune"), problems)
 
     config = {
-        "harness_version": 1, "pool": args.pool, "limit": args.limit, "task_ids": [int(p["task_id"]) for p in problems],
-        "arms": arms, "baseline": args.baseline, "lossless_arms": lossless, "reps": args.reps, "seed": args.seed,
+        "harness_version": 2, "pool": args.pool, "limit": args.limit, "task_ids": [int(p["task_id"]) for p in problems],
+        "arms": arms, "baseline": args.baseline, "equivalences": equivalences, "reps": args.reps, "seed": args.seed,
         "max_new_tokens": args.max_new_tokens, "probe_every": args.probe_every,
-        "model_id": m8.MODEL_ID, "dtype": str(m8.dtype), "device": m8.device,
-        "mtp_ckpt": m8.MTP_CKPT_PATH, "mtp_ckpt_sha256": sha256_file(ROOT / m8.MTP_CKPT_PATH),
-        "engine_file_sha256": engine_sha,
+        "near_tie": args.near_tie,
+        "model_id": MODEL_ID, "dtype": str(engine.dtype), "device": str(engine.device),
+        "mtp_ckpt": MTP_CKPT_PATH, "mtp_ckpt_sha256": sha256_file(ROOT / MTP_CKPT_PATH),
+        "engine_sha256": engine_sha,
     }
     env = {
         "chip": sh(["sysctl", "-n", "machdep.cpu.brand_string"]) or platform.processor(),
@@ -120,43 +161,50 @@ def main(argv=None) -> None:
 
     def generate(inp, **cfg):
         cfg.setdefault("max_new_tokens", args.max_new_tokens)
-        return m8.generate_mote_v2(inp, **cfg)
+        out = engine.generate(inp, trace=True, **cfg)
+        out["text"] = tokenizer.decode(out["ids"], skip_special_tokens=True)
+        return out
 
     def make_input(item):
-        return m8.format_mbpp_prompt(str(item["prompt"]), list(item["test_list"]))
+        return format_mbpp_prompt(tokenizer, str(item["prompt"]), list(item["test_list"]), engine.device)
 
     def check_pass(item, text):
         code = mbpp.extract_python_code(text)
         return mbpp.run_unit_tests(code, list(item["test_imports"]), list(item["test_list"]))
 
-    def diagnose(inp, base_ids, arm_ids, pos):
-        """Re-score the baseline's prefix at the divergence: how close was the top-1/top-2 race?
-        Uses one full-prefix pass (yet another kernel path), so treat the gap as a magnitude."""
+    def diagnose(inp, ref_rec, arm_rec, pos, cfg):
+        """Why does this arm differ from the arm it must equal? First compare gate/branch
+        decisions via the traces; if they all agree, re-score the reference prefix at the
+        divergence (a full-prefix pass, yet another kernel path) to measure the top-2 race."""
+        cls = classify_decisions(ref_rec.get("trace"), arm_rec.get("trace"), pos, full_cfg(cfg))
+        if cls["kind"] != "argmax":
+            return {"pos": pos, **cls}
+        ref_ids, arm_ids = ref_rec["ids"], arm_rec["ids"]
         with torch.inference_mode():
-            prefix = torch.tensor([base_ids[:pos]], device=inp.device, dtype=torch.long)
+            prefix = torch.tensor([ref_ids[:pos]], device=inp.device, dtype=torch.long)
             full = torch.cat([inp, prefix], dim=1) if pos > 0 else inp
-            h = m8.model.model(input_ids=full, use_cache=False).last_hidden_state[0, -1, :]
-            logits = F.linear(h, m8.lm_head_weight).float()
+            h = engine.model.model(input_ids=full, use_cache=False).last_hidden_state[0, -1, :]
+            logits = F.linear(h, engine.lm_head_weight).float()
             vals, idx = torch.topk(logits, 2)
+        base_tok = ref_ids[pos] if pos < len(ref_ids) else None
         arm_tok = arm_ids[pos] if pos < len(arm_ids) else None
+        gap = float(vals[0] - vals[1])
+        pair = {base_tok, arm_tok} == {int(idx[0]), int(idx[1])}
         return {
-            "pos": pos,
-            "base_tok": base_ids[pos] if pos < len(base_ids) else None,
-            "arm_tok": arm_tok,
-            "top1_tok": int(idx[0]), "top2_tok": int(idx[1]),
-            "top2_gap": float(vals[0] - vals[1]),
-            "arm_tok_is_runner_up": arm_tok == int(idx[1]),
+            "pos": pos, "kind": "argmax_tie" if pair and gap < args.near_tie else "argmax_mismatch",
+            "base_tok": base_tok, "arm_tok": arm_tok,
+            "top1_tok": int(idx[0]), "top2_tok": int(idx[1]), "top2_gap": gap,
         }
 
-    probe_inp = m8.format_mbpp_prompt(*PROBE_TASK)
+    probe_inp = format_mbpp_prompt(tokenizer, *PROBE_TASK, engine.device)
 
     def probe():
-        m8.sync()
-        r = m8.generate_mote_v2(probe_inp, max_new_tokens=96, enable_gear2=False, enable_gear3=False)
+        engine.sync()
+        r = engine.generate(probe_inp, max_new_tokens=96, enable_gear2=False, enable_gear3=False)
         return {"tokens": r["tokens"], "elapsed": r["elapsed"], "tok_s": r["tokens"] / r["elapsed"]}
 
     def after(completed):
-        if m8.device == "mps" and completed % 10 == 0:
+        if str(engine.device) == "mps" and completed % 10 == 0:
             torch.mps.empty_cache()
 
     def show(idx, rec):
@@ -170,12 +218,13 @@ def main(argv=None) -> None:
     print("Warming up...")
     for cfg in (dict(enable_gear2=False, enable_gear3=False),
                 dict(enable_gear2=True, enable_gear3=False, h_low=10.0),
-                dict(enable_gear2=False, enable_gear3=True, h_high=0.0, beta_margin=1.0)):
-        m8.generate_mote_v2(probe_inp, max_new_tokens=8, **cfg)
+                dict(enable_gear2=False, enable_gear3=True, h_high=0.0, beta_margin=1.0),
+                dict(enable_gear2=True, enable_gear3=True, h_low=10.0, gear3_aware_acceptance=True)):
+        engine.generate(probe_inp, max_new_tokens=8, **cfg)
 
     protocol.run_eval(
         problems, arms=arms, generate_fn=generate, make_input=make_input, check_pass=check_pass,
-        runlog=log, reps=args.reps, seed=args.seed, baseline=args.baseline, lossless_arms=lossless,
+        runlog=log, reps=args.reps, seed=args.seed, baseline=args.baseline, equivalences=equivalences,
         diagnose_fn=diagnose, probe_fn=probe, probe_every=args.probe_every,
         on_problem=show, after_problem=after,
     )

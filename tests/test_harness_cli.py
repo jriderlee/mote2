@@ -11,20 +11,45 @@ rh = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(rh)   # must NOT load the model at import time
 
 
-def test_importing_harness_does_not_load_engine():
-    assert "milestone8_mote_v2_eval" not in sys.modules
+def test_importing_harness_does_not_load_engine_or_torch_model():
+    """Checked in a fresh interpreter: other test files may import the loader during collection."""
+    code = (
+        "import importlib.util, sys\n"
+        f"spec = importlib.util.spec_from_file_location('rh', r'{ROOT / 'run_harness.py'}')\n"
+        "m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)\n"
+        "bad = [k for k in ('milestone8_mote_v2_eval', 'lw_llm_lab.mote.load', 'torch') if k in sys.modules]\n"
+        "print(bad); sys.exit(1 if bad else 0)\n"
+    )
+    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
+    assert out.returncode == 0, out.stdout + out.stderr
 
 
 def test_default_arms_match_old_results_file():
     arms = rh.select_arms(rh.DEFAULT_ARMS, "Greedy")
     assert list(arms) == ["Greedy", "MoteV2_G2_D4", "MoteV2_Unified_D4"]
-    # same configs milestone8 used for results_1_5b_mote_v2_mbpp.json
+    # same configs milestone8 used for results_1_5b_mote_v2_mbpp.json; old names keep the OLD gating
     assert arms["MoteV2_G2_D4"] == dict(enable_gear2=True, enable_gear3=False, num_drafts=4, h_low=0.8)
+    assert arms["MoteV2_Unified_D4"]["gear3_aware_acceptance"] is False
 
 
-def test_lossless_arms_are_exactly_the_gear3_off_arms():
-    arms = rh.select_arms(",".join(rh.ARM_REGISTRY), "Greedy")
-    assert rh.lossless_arms_of(arms) == ["Greedy", "MoteV2_G2_D4", "MoteV2_G2_D3"]
+def test_equivalences():
+    arms = rh.select_arms("stage1", "Greedy")
+    assert rh.equivalences_of(arms, "Greedy") == {
+        "MoteV2_G2_D4": "Greedy",
+        "MoteV2_Unified_D4_Fixed": "MoteV2_G3_Only",
+        "MoteV2_Unified_D3_Fixed": "MoteV2_G3_Only",
+    }   # old-gating Unified_D4 claims nothing; G3_Only is a reference, not a claimant
+
+
+def test_no_equivalence_without_matching_g3_arm():
+    arms = rh.select_arms("Greedy,MoteV2_Unified_D4_Fixed", "Greedy")
+    assert rh.equivalences_of(arms, "Greedy") == {}
+
+
+def test_fixed_and_old_arms_differ_only_in_the_flag():
+    a, b = rh.ARM_REGISTRY["MoteV2_Unified_D4"], rh.ARM_REGISTRY["MoteV2_Unified_D4_Fixed"]
+    assert {k: v for k, v in a.items() if k != "gear3_aware_acceptance"} == \
+           {k: v for k, v in b.items() if k != "gear3_aware_acceptance"}
 
 
 def test_bad_arm_and_bad_baseline_rejected():

@@ -9,6 +9,10 @@ Goalposts:
                      `drift_tol` of the first third
   G0-4 reference     baseline pass/fail and token counts reproduce an older
                      results file on the overlapping task IDs
+  G1-1 fidelity      every arm also present in --reference-run produced the
+                     same token IDs on every shared problem (engine port check)
+  G1-2 equivalence   every arm that must equal a non-baseline arm (fixed
+                     Unified -> G3-only) does, except classified FP16 ties
 """
 from __future__ import annotations
 
@@ -19,6 +23,7 @@ from statistics import mean
 from typing import Any, Optional
 
 from .runlog import read_runlog
+from .divergence import EXPLAINED
 from .stats import bootstrap_speedup_ci, mcnemar_exact, paired_flips
 
 
@@ -44,6 +49,16 @@ def _pair_is_top2(d: dict[str, Any]) -> Optional[bool]:
     return d.get("arm_tok_is_runner_up")
 
 
+def _explained(div: dict[str, Any], near_tie: float) -> bool:
+    kind = div.get("kind")
+    if kind in EXPLAINED - {"argmax_tie"}:
+        return True
+    if kind in (None, "argmax_tie", "argmax_mismatch"):      # None = Stage 0 log
+        gap = div.get("top2_gap")
+        return gap is not None and gap < near_tie and bool(_pair_is_top2(div))
+    return False
+
+
 def _goal(name: str, status: str, detail: str) -> dict[str, str]:
     return {"name": name, "status": status, "detail": detail}
 
@@ -55,13 +70,17 @@ def summarize(
     drift_tol: float = 0.03,
     reference: Optional[dict[int, dict[str, Any]]] = None,
     n_boot: int = 10_000,
+    reference_run: Optional[str | Path] = None,
 ) -> dict[str, Any]:
     meta, problems, probes = read_runlog(path)
     problems.sort(key=lambda r: r["idx"])
     cfg = meta.get("config", {})
     baseline = baseline or cfg.get("baseline", "Greedy")
     # The baseline is trivially lossless w.r.t. itself; only audit the other arms.
-    lossless = [n for n in cfg.get("lossless_arms", []) if n != baseline]
+    if "equivalences" in cfg:
+        equiv = dict(cfg["equivalences"])
+    else:  # Stage 0 logs: lossless arms must equal the baseline
+        equiv = {n: baseline for n in cfg.get("lossless_arms", []) if n != baseline}
     names = list(problems[0]["arms"]) if problems else []
     base = [p["arms"][baseline] for p in problems]
 
@@ -80,6 +99,7 @@ def summarize(
         accepted = sum(r.get("accepted", 0) for r in recs)
         a["gear2_bursts"] = g2
         a["gear3_per_problem"] = sum(r.get("gear3", 0) for r in recs) / a["n"]
+        a["gear3_cuts"] = sum(r.get("gear3_cuts", 0) for r in recs)
         a["tau_g2"] = (g2 + accepted) / g2 if g2 else None
         a["accept_rate"] = accepted / drafted if drafted else None
         a["draft_ms"] = 1000 * sum(r.get("draft_sec", 0.0) for r in recs) / g2 if g2 else None
@@ -91,11 +111,17 @@ def summarize(
             a["fixed"], a["broke"] = paired_flips([r["pass"] for r in base], [r["pass"] for r in recs])
             a["mcnemar_p"] = mcnemar_exact(a["fixed"], a["broke"])
             a["exact_matches"] = sum(1 for r in recs if r.get("diverges_at") is None)
-            a["divergences"] = [
-                {"task_id": p["task_id"], "pos": r["diverges_at"],
+        if name in equiv:
+            key = "equiv_diverges_at" if "equiv_diverges_at" in recs[0] else "diverges_at"
+            a["equiv_ref"] = equiv[name]
+            a["equiv_exact"] = sum(1 for r in recs if r.get(key) is None)
+            a["equiv_divergences"] = [
+                {"task_id": p["task_id"], "pos": r[key],
+                 "kind": r.get("divergence", {}).get("kind"),
                  "top2_gap": r.get("divergence", {}).get("top2_gap"),
-                 "pair_is_top2": _pair_is_top2(r.get("divergence", {}))}
-                for p, r in zip(problems, recs) if r.get("diverges_at") is not None
+                 "pair_is_top2": _pair_is_top2(r.get("divergence", {})),
+                 "explained": _explained(r.get("divergence", {}), near_tie)}
+                for p, r in zip(problems, recs) if r.get(key) is not None
             ]
         arms[name] = a
 
@@ -109,18 +135,22 @@ def summarize(
         goals.append(_goal("G0-1 determinism", "FAIL" if nondet else "PASS",
                            f"non-identical reps: {nondet}" if nondet else f"all {reps or 'repeated'} reps identical"))
 
-    if not lossless:
-        goals.append(_goal("G0-2 lossless", "SKIP", "no lossless arms in this run"))
-    else:
-        bad = {n: [d for d in arms[n]["divergences"]
-                   if d["top2_gap"] is None or d["top2_gap"] >= near_tie or not d["pair_is_top2"]]
-               for n in lossless if n in arms}
+    def equiv_goal(name: str, members: list[str], ok_text: str) -> None:
+        if not members:
+            goals.append(_goal(name, "SKIP", "no arms claim this equivalence in this run"))
+            return
+        bad = {n: [d for d in arms[n]["equiv_divergences"] if not d["explained"]] for n in members}
         bad = {n: v for n, v in bad.items() if v}
-        counts = ", ".join(f"{n}: {arms[n]['exact_matches']}/{arms[n]['n']} exact" for n in lossless if n in arms)
-        goals.append(_goal("G0-2 lossless", "FAIL" if bad else "PASS",
-                           f"{counts}; unexplained divergences: {bad}" if bad
-                           else f"{counts}; every divergence is a two-way tie between greedy's and the arm's "
-                                f"token (they are the top-2, gap < {near_tie})"))
+        counts = "; ".join(
+            f"{n} vs {arms[n]['equiv_ref']}: {arms[n]['equiv_exact']}/{arms[n]['n']} exact"
+            + (f" (ties: {_kinds(arms[n]['equiv_divergences'])})" if arms[n]["equiv_divergences"] else "")
+            for n in members)
+        goals.append(_goal(name, "FAIL" if bad else "PASS",
+                           f"{counts}; UNEXPLAINED: {bad}" if bad else f"{counts}; {ok_text}"))
+
+    present = [n for n in equiv if n in arms]
+    equiv_goal("G0-2 lossless", [n for n in present if equiv[n] == baseline],
+               f"every divergence is an FP16 tie (top-2 pair, gap < {near_tie})")
 
     tok = [p["tok_s"] for p in probes]
     thermal: dict[str, Any] = {"probe_tok_s": tok}
@@ -151,8 +181,39 @@ def summarize(
                            f"{baseline} {n_pass}/{len(shared)} vs reference {n_ref}/{len(shared)}; "
                            f"mismatched pass or token count on: {mism}"))
 
+    equiv_goal("G1-2 equivalence", [n for n in present if equiv[n] != baseline],
+               "every divergence is a classified FP16 tie")
+
+    if reference_run is None:
+        goals.append(_goal("G1-1 fidelity", "SKIP", "no --reference-run given"))
+    else:
+        _, ref_probs, _ = read_runlog(reference_run)
+        ref_by = {int(p["task_id"]): p for p in ref_probs}
+        shared_arms = [n for n in names if ref_probs and n in ref_probs[0]["arms"]]
+        compared, mism = 0, []
+        for p in problems:
+            rp = ref_by.get(int(p["task_id"]))
+            if rp is None:
+                continue
+            for n in shared_arms:
+                compared += 1
+                if p["arms"][n]["ids"] != rp["arms"][n]["ids"]:
+                    mism.append((p["task_id"], n))
+        status = "FAIL" if mism or not compared else "PASS"
+        goals.append(_goal("G1-1 fidelity", status,
+                           f"{compared - len(mism)}/{compared} (problem, arm) pairs token-identical to "
+                           f"{Path(reference_run).name} over arms {shared_arms}; mismatches: {mism[:20]}"))
+
     return {"meta": meta, "baseline": baseline, "n_problems": len(problems),
             "arms": arms, "thermal": thermal, "goalposts": goals}
+
+
+def _kinds(divs: list[dict[str, Any]]) -> str:
+    out: dict[str, int] = {}
+    for d in divs:
+        k = d["kind"] or "argmax"
+        out[k] = out.get(k, 0) + 1
+    return ", ".join(f"{k} x{v}" for k, v in sorted(out.items()))
 
 
 def _fmt(x: Optional[float], spec: str) -> str:
@@ -167,7 +228,7 @@ def format_report(s: dict[str, Any]) -> str:
         f"Machine: {env.get('chip', '?')} | power: {env.get('power', '?')} | torch {env.get('torch', '?')}",
         "",
         f"{'Arm':<20} {'pass@1':>12} {'tok/s':>7} {'speedup [95% CI]':>22} {'+fix/-brk':>10} {'p':>6} "
-        f"{'exact':>7} {'tau_G2':>7} {'acc%':>6} {'draft ms':>8} {'G3/Q':>5}",
+        f"{'exact':>7} {'tau_G2':>7} {'acc%':>6} {'draft ms':>8} {'G3/Q':>5} {'cuts':>5}",
     ]
     for name, a in s["arms"].items():
         if name == s["baseline"]:
@@ -182,7 +243,7 @@ def format_report(s: dict[str, Any]) -> str:
         lines.append(
             f"{name:<20} {a['passes']:>3}/{a['n']:<3} ({100*a['pass_rate']:4.1f}%) {a['tok_s']:>7.1f} {sp:>22} "
             f"{flips:>10} {p:>6} {exact:>7} {_fmt(a['tau_g2'], '.2f'):>7} {_fmt(acc, '.1f'):>6} "
-            f"{_fmt(a['draft_ms'], '.2f'):>8} {a['gear3_per_problem']:>5.1f}"
+            f"{_fmt(a['draft_ms'], '.2f'):>8} {a['gear3_per_problem']:>5.1f} {a['gear3_cuts']:>5d}"
         )
     lines += ["", "Goalposts:"]
     for g in s["goalposts"]:
@@ -199,11 +260,13 @@ def main(argv: Optional[list[str]] = None) -> int:
     ap.add_argument("--drift-tol", type=float, default=0.03)
     ap.add_argument("--reference", default=None, help="older results JSON to reproduce (e.g. results_1_5b_mote_v2_mbpp.json)")
     ap.add_argument("--reference-arm", default="Greedy")
+    ap.add_argument("--reference-run", default=None,
+                    help="earlier run log; arms with the same name must have identical token IDs (G1-1)")
     ap.add_argument("--n-boot", type=int, default=10_000)
     ap.add_argument("--json", default=None, help="also write the summary as JSON here")
     args = ap.parse_args(argv)
     ref = load_reference(args.reference, args.reference_arm) if args.reference else None
-    s = summarize(args.runlog, args.baseline, args.near_tie, args.drift_tol, ref, args.n_boot)
+    s = summarize(args.runlog, args.baseline, args.near_tie, args.drift_tol, ref, args.n_boot, args.reference_run)
     print(format_report(s))
     if args.json:
         Path(args.json).write_text(json.dumps(s, indent=2, default=str))

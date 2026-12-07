@@ -29,7 +29,7 @@ def _run(tmp_path, gap=0.05, probe_values=(32.0, 32.0, 32.0, 32.0), nondet=(), p
         arms=arms, generate_fn=eng.generate, make_input=lambda it: it["inp"],
         check_pass=check_pass, runlog=RunLog(p, meta), reps=2, seed=0,
         baseline="Greedy", lossless_arms=["Fast"],
-        diagnose_fn=lambda inp, b, a, pos: {"pos": pos, "top2_gap": gap, "base_tok": pair[0], "arm_tok": pair[1],
+        diagnose_fn=lambda inp, b, a, pos, cfg: {"pos": pos, "top2_gap": gap, "base_tok": pair[0], "arm_tok": pair[1],
                                             "top1_tok": pair[2], "top2_tok": pair[3]},
         probe_fn=lambda: {"tokens": 64, "elapsed": 2.0, "tok_s": next(probes)}, probe_every=3,
     )
@@ -47,7 +47,9 @@ def test_summary_numbers(tmp_path):
     assert f["speedup"][0] == pytest.approx(1.5)
     assert f["speedup"][1] == pytest.approx(1.5) and f["speedup"][2] == pytest.approx(1.5)
     assert f["exact_matches"] == 5
-    assert f["divergences"] == [{"task_id": 13, "pos": 3, "top2_gap": 0.05, "pair_is_top2": True}]
+    assert f["equiv_ref"] == "Greedy"
+    assert f["equiv_divergences"] == [{"task_id": 13, "pos": 3, "kind": None, "top2_gap": 0.05,
+                                       "pair_is_top2": True, "explained": True}]
     assert (b["fixed"], b["broke"]) == (1, 1) and b["mcnemar_p"] == 1.0
     # tau = tokens committed per Gear-2 pass = (bursts + accepted) / bursts
     assert f["tau_g2"] == pytest.approx((6 * 2 + 6 * 3) / (6 * 2))
@@ -113,7 +115,7 @@ def test_baseline_listed_as_lossless_is_ignored(tmp_path):
     s = summarize(p, n_boot=200)
     goal = _goal(s, "G0-2")
     assert goal["status"] == "PASS"
-    assert "Greedy" not in goal["detail"]
+    assert "Greedy vs Greedy" not in goal["detail"]
 
 
 def test_determinism_goalpost_is_skip_with_one_rep(tmp_path):
@@ -136,3 +138,60 @@ def test_lossless_goalpost_fails_when_arm_token_is_not_in_the_top2_pair(tmp_path
 def test_thermal_reports_worst_dip(tmp_path):
     s = summarize(_run(tmp_path, probe_values=(32.0, 29.0, 32.0, 32.0)), n_boot=200)
     assert s["thermal"]["worst_dip"] == pytest.approx(29.0 / 32.0 - 1)
+
+
+# --- Stage 1 goalposts ----------------------------------------------------
+
+def _run_equiv(tmp_path, name, div_kind="gate_tie", g3_diverge_on=(4,)):
+    """Unified_Fixed must equal G3_Only; it diverges on some inputs with a classified cause."""
+    eng = FakeEngine()
+    arms = {
+        "Greedy": {"max_new_tokens": 8, "passes": (1, 2)},
+        "G3_Only": {"max_new_tokens": 8, "passes": (1, 2, 3), "diverge_on": (2,)},
+        "Unified_Fixed": {"max_new_tokens": 8, "speed": 1.2, "passes": (1, 2, 3), "diverge_on": (2,) + g3_diverge_on},
+    }
+    # FakeEngine flips token 3 for inputs in diverge_on; make Unified differ from G3_Only on input 4 only
+    p = tmp_path / name
+    meta = {"config": {"arms": arms, "baseline": "Greedy", "equivalences": {"Unified_Fixed": "G3_Only"}}, "env": {}}
+    protocol.run_eval(
+        [{"task_id": 10 + i, "inp": i + 1} for i in range(5)],
+        arms=arms, generate_fn=eng.generate, make_input=lambda it: it["inp"], check_pass=check_pass,
+        runlog=RunLog(p, meta), reps=1, seed=0, baseline="Greedy",
+        equivalences={"Unified_Fixed": "G3_Only"},
+        diagnose_fn=lambda inp, r, a, pos, cfg: {"pos": pos, "kind": div_kind},
+    )
+    return p
+
+
+def test_G1_2_equivalence_passes_with_explained_divergence(tmp_path):
+    s = summarize(_run_equiv(tmp_path, "a.jsonl", "gate_tie"), n_boot=200)
+    g = _goal(s, "G1-2")
+    assert g["status"] == "PASS", g
+    u = s["arms"]["Unified_Fixed"]
+    assert u["equiv_ref"] == "G3_Only" and u["equiv_exact"] == 4
+    assert [d["kind"] for d in u["equiv_divergences"]] == ["gate_tie"]
+    assert _goal(s, "G0-2")["status"] == "SKIP"     # nothing claims equality with Greedy here
+
+
+def test_G1_2_fails_on_unexplained_divergence(tmp_path):
+    s = summarize(_run_equiv(tmp_path, "b.jsonl", "gate_mismatch"), n_boot=200)
+    assert _goal(s, "G1-2")["status"] == "FAIL"
+
+
+def test_G1_1_reference_run_fidelity(tmp_path):
+    a = _run_equiv(tmp_path, "a.jsonl")
+    b = _run_equiv(tmp_path, "b.jsonl")
+    s = summarize(a, n_boot=200, reference_run=b)
+    assert _goal(s, "G1-1")["status"] == "PASS"
+    c = _run_equiv(tmp_path, "c.jsonl", g3_diverge_on=(5,))     # Unified differs on input 4 vs 5
+    s = summarize(a, n_boot=200, reference_run=c)
+    g = _goal(s, "G1-1")
+    assert g["status"] == "FAIL" and "Unified_Fixed" in g["detail"]
+
+
+def test_legacy_stage0_log_still_summarizes():
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    s = summarize(root / "runs" / "s0_repro50.jsonl", n_boot=200)
+    assert _goal(s, "G0-2")["status"] == "PASS"
+    assert _goal(s, "G1-2")["status"] == "SKIP"
