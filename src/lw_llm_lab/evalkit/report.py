@@ -49,7 +49,8 @@ def summarize(
     problems.sort(key=lambda r: r["idx"])
     cfg = meta.get("config", {})
     baseline = baseline or cfg.get("baseline", "Greedy")
-    lossless = list(cfg.get("lossless_arms", []))
+    # The baseline is trivially lossless w.r.t. itself; only audit the other arms.
+    lossless = [n for n in cfg.get("lossless_arms", []) if n != baseline]
     names = list(problems[0]["arms"]) if problems else []
     base = [p["arms"][baseline] for p in problems]
 
@@ -89,8 +90,13 @@ def summarize(
 
     goals = []
     nondet = {n: a["nondeterministic"] for n, a in arms.items() if a["nondeterministic"]}
-    goals.append(_goal("G0-1 determinism", "FAIL" if nondet else "PASS",
-                       f"non-identical reps: {nondet}" if nondet else "all reps identical"))
+    reps = cfg.get("reps")
+    if reps is not None and reps < 2:
+        goals.append(_goal("G0-1 determinism", "SKIP",
+                           "reps=1, nothing to compare (cross-run determinism is what G0-4 checks)"))
+    else:
+        goals.append(_goal("G0-1 determinism", "FAIL" if nondet else "PASS",
+                           f"non-identical reps: {nondet}" if nondet else f"all {reps or 'repeated'} reps identical"))
 
     if not lossless:
         goals.append(_goal("G0-2 lossless", "SKIP", "no lossless arms in this run"))

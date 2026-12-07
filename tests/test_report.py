@@ -98,3 +98,29 @@ def test_load_reference_reads_real_milestone_file():
     ref = load_reference(Path(__file__).resolve().parents[1] / "results_1_5b_mote_v2_mbpp.json", "Greedy")
     assert len(ref) == 50
     assert sum(r["pass"] for r in ref.values()) == 29
+
+
+def test_baseline_listed_as_lossless_is_ignored(tmp_path):
+    """Regression: run_harness marks Greedy itself as lossless (gear3 off). The report
+    must not audit the baseline against itself (it has no divergence list)."""
+    p = _run(tmp_path)
+    lines = p.read_text().splitlines()
+    meta = json.loads(lines[0])
+    meta["config"]["lossless_arms"] = ["Greedy", "Fast"]
+    lines[0] = json.dumps(meta)
+    p.write_text("\n".join(lines) + "\n")
+    s = summarize(p, n_boot=200)
+    goal = _goal(s, "G0-2")
+    assert goal["status"] == "PASS"
+    assert "Greedy" not in goal["detail"]
+
+
+def test_determinism_goalpost_is_skip_with_one_rep(tmp_path):
+    """With reps=1 there is nothing to compare, so G0-1 must not claim PASS."""
+    p = _run(tmp_path)
+    lines = p.read_text().splitlines()
+    meta = json.loads(lines[0])
+    meta["config"]["reps"] = 1
+    lines[0] = json.dumps(meta)
+    p.write_text("\n".join(lines) + "\n")
+    assert _goal(summarize(p, n_boot=200), "G0-1")["status"] == "SKIP"
