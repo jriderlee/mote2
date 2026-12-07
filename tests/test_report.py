@@ -16,7 +16,7 @@ ARMS = {
 }
 
 
-def _run(tmp_path, gap=0.05, probe_values=(32.0, 32.0, 32.0, 32.0), nondet=()):
+def _run(tmp_path, gap=0.05, probe_values=(32.0, 32.0, 32.0, 32.0), nondet=(), pair=(7, 9, 9, 7)):
     eng = FakeEngine()
     arms = {k: dict(v) for k, v in ARMS.items()}
     if nondet:
@@ -29,7 +29,8 @@ def _run(tmp_path, gap=0.05, probe_values=(32.0, 32.0, 32.0, 32.0), nondet=()):
         arms=arms, generate_fn=eng.generate, make_input=lambda it: it["inp"],
         check_pass=check_pass, runlog=RunLog(p, meta), reps=2, seed=0,
         baseline="Greedy", lossless_arms=["Fast"],
-        diagnose_fn=lambda inp, b, a, pos: {"pos": pos, "top2_gap": gap, "arm_tok_is_runner_up": True},
+        diagnose_fn=lambda inp, b, a, pos: {"pos": pos, "top2_gap": gap, "base_tok": pair[0], "arm_tok": pair[1],
+                                            "top1_tok": pair[2], "top2_tok": pair[3]},
         probe_fn=lambda: {"tokens": 64, "elapsed": 2.0, "tok_s": next(probes)}, probe_every=3,
     )
     return p
@@ -46,7 +47,7 @@ def test_summary_numbers(tmp_path):
     assert f["speedup"][0] == pytest.approx(1.5)
     assert f["speedup"][1] == pytest.approx(1.5) and f["speedup"][2] == pytest.approx(1.5)
     assert f["exact_matches"] == 5
-    assert f["divergences"] == [{"task_id": 13, "pos": 3, "top2_gap": 0.05, "arm_tok_is_runner_up": True}]
+    assert f["divergences"] == [{"task_id": 13, "pos": 3, "top2_gap": 0.05, "pair_is_top2": True}]
     assert (b["fixed"], b["broke"]) == (1, 1) and b["mcnemar_p"] == 1.0
     # tau = tokens committed per Gear-2 pass = (bursts + accepted) / bursts
     assert f["tau_g2"] == pytest.approx((6 * 2 + 6 * 3) / (6 * 2))
@@ -124,3 +125,14 @@ def test_determinism_goalpost_is_skip_with_one_rep(tmp_path):
     lines[0] = json.dumps(meta)
     p.write_text("\n".join(lines) + "\n")
     assert _goal(summarize(p, n_boot=200), "G0-1")["status"] == "SKIP"
+
+
+def test_lossless_goalpost_fails_when_arm_token_is_not_in_the_top2_pair(tmp_path):
+    """Tiny top-1/top-2 gap does not excuse a divergence if the arm chose some third token."""
+    s = summarize(_run(tmp_path, gap=0.0156, pair=(7, 42, 7, 9)), n_boot=200)
+    assert _goal(s, "G0-2")["status"] == "FAIL"
+
+
+def test_thermal_reports_worst_dip(tmp_path):
+    s = summarize(_run(tmp_path, probe_values=(32.0, 29.0, 32.0, 32.0)), n_boot=200)
+    assert s["thermal"]["worst_dip"] == pytest.approx(29.0 / 32.0 - 1)

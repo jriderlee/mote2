@@ -33,6 +33,17 @@ def load_reference(path: str | Path, arm: str) -> dict[int, dict[str, Any]]:
     return out
 
 
+def _pair_is_top2(d: dict[str, Any]) -> Optional[bool]:
+    """True if the two disagreeing tokens are exactly the re-scored top-2 (in either order).
+
+    The re-score is a third kernel path, so it may side with either greedy or the arm;
+    what matters is that the disagreement is between the same two near-tied tokens."""
+    keys = ("base_tok", "arm_tok", "top1_tok", "top2_tok")
+    if all(k in d for k in keys):
+        return {d["base_tok"], d["arm_tok"]} == {d["top1_tok"], d["top2_tok"]}
+    return d.get("arm_tok_is_runner_up")
+
+
 def _goal(name: str, status: str, detail: str) -> dict[str, str]:
     return {"name": name, "status": status, "detail": detail}
 
@@ -83,7 +94,7 @@ def summarize(
             a["divergences"] = [
                 {"task_id": p["task_id"], "pos": r["diverges_at"],
                  "top2_gap": r.get("divergence", {}).get("top2_gap"),
-                 "arm_tok_is_runner_up": r.get("divergence", {}).get("arm_tok_is_runner_up")}
+                 "pair_is_top2": _pair_is_top2(r.get("divergence", {}))}
                 for p, r in zip(problems, recs) if r.get("diverges_at") is not None
             ]
         arms[name] = a
@@ -102,12 +113,14 @@ def summarize(
         goals.append(_goal("G0-2 lossless", "SKIP", "no lossless arms in this run"))
     else:
         bad = {n: [d for d in arms[n]["divergences"]
-                   if d["top2_gap"] is None or d["top2_gap"] >= near_tie] for n in lossless if n in arms}
+                   if d["top2_gap"] is None or d["top2_gap"] >= near_tie or not d["pair_is_top2"]]
+               for n in lossless if n in arms}
         bad = {n: v for n, v in bad.items() if v}
         counts = ", ".join(f"{n}: {arms[n]['exact_matches']}/{arms[n]['n']} exact" for n in lossless if n in arms)
         goals.append(_goal("G0-2 lossless", "FAIL" if bad else "PASS",
                            f"{counts}; unexplained divergences: {bad}" if bad
-                           else f"{counts}; every divergence is a near-tie (gap < {near_tie})"))
+                           else f"{counts}; every divergence is a two-way tie between greedy's and the arm's "
+                                f"token (they are the top-2, gap < {near_tie})"))
 
     tok = [p["tok_s"] for p in probes]
     thermal: dict[str, Any] = {"probe_tok_s": tok}
@@ -115,9 +128,11 @@ def summarize(
         k = max(1, len(tok) // 3)
         first, last = mean(tok[:k]), mean(tok[-k:])
         thermal.update(first=first, last=last, drift=last / first - 1)
+        thermal["worst_dip"] = min(tok) / first - 1
         ok = abs(thermal["drift"]) <= drift_tol
         goals.append(_goal("G0-3 thermal", "PASS" if ok else "FAIL",
-                           f"probe {first:.1f} -> {last:.1f} tok/s ({thermal['drift']:+.1%}, tol {drift_tol:.0%})"))
+                           f"probe {first:.1f} -> {last:.1f} tok/s ({thermal['drift']:+.1%}, tol {drift_tol:.0%}); "
+                           f"worst single probe {min(tok):.1f} ({thermal['worst_dip']:+.1%}, informational)"))
     else:
         goals.append(_goal("G0-3 thermal", "SKIP", f"only {len(tok)} probes"))
 
