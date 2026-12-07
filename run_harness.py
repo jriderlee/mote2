@@ -27,7 +27,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from lw_llm_lab.evalkit import mbpp, protocol  # noqa: E402
 from lw_llm_lab.evalkit.runlog import RunLog  # noqa: E402
 
-ENGINE_FILES = [ROOT / "src/lw_llm_lab/mote" / f for f in ("core.py", "engine.py", "load.py")]
+ENGINE_FILES = [ROOT / "src/lw_llm_lab/mote" / f for f in ("core.py", "engine.py", "load.py", "mvgemv.py")]
 
 # Arm configs are passed straight to MoteEngine.generate(**cfg).
 _OLD = dict(gear3_aware_acceptance=False)    # milestone8 gating (the bug)
@@ -115,6 +115,10 @@ def parse_args(argv=None) -> argparse.Namespace:
     ap.add_argument("--max-new-tokens", type=int, default=384)
     ap.add_argument("--probe-every", type=int, default=10)
     ap.add_argument("--near-tie", type=float, default=0.25, help="top-2 logit gap counted as an FP16 tie")
+    ap.add_argument("--kernel", choices=["torch", "mvgemv"], default="torch",
+                    help="mvgemv: custom Metal multi-vector GEMV for every linear with 1..8 rows")
+    ap.add_argument("--kernel-min-k", type=int, default=1,
+                    help="with --kernel mvgemv, only use it for >= this many rows (2 = keep torch GEMV for k=1)")
     ap.add_argument("--out", required=True, help="JSONL run log (re-running the same command resumes it)")
     return ap.parse_args(argv)
 
@@ -132,6 +136,15 @@ def main(argv=None) -> None:
     from lw_llm_lab.mote.load import MODEL_ID, MTP_CKPT_PATH, format_mbpp_prompt, load_mote
 
     engine, tokenizer = load_mote(MODEL_ID, str(ROOT / MTP_CKPT_PATH))
+    kernel_check = None
+    if args.kernel == "mvgemv":
+        from lw_llm_lab.mote import mvgemv
+        sys.path.insert(0, str(ROOT))
+        from profile_forward import check_kernel
+        mv = mvgemv.MVGemv("metal", min_k=args.kernel_min_k)
+        kernel_check = check_kernel(mv, engine.model, engine.device)
+        mvgemv.patch_linears(engine.model, mv)
+        engine.linear_fn = mv.linear
 
     problems = mbpp.load_problems(args.pool, args.limit)
     if args.pool == "test":
@@ -141,7 +154,7 @@ def main(argv=None) -> None:
         "harness_version": 2, "pool": args.pool, "limit": args.limit, "task_ids": [int(p["task_id"]) for p in problems],
         "arms": arms, "baseline": args.baseline, "equivalences": equivalences, "reps": args.reps, "seed": args.seed,
         "max_new_tokens": args.max_new_tokens, "probe_every": args.probe_every,
-        "near_tie": args.near_tie,
+        "near_tie": args.near_tie, "kernel": args.kernel, "kernel_min_k": args.kernel_min_k,
         "model_id": MODEL_ID, "dtype": str(engine.dtype), "device": str(engine.device),
         "mtp_ckpt": MTP_CKPT_PATH, "mtp_ckpt_sha256": sha256_file(ROOT / MTP_CKPT_PATH),
         "engine_sha256": engine_sha,
@@ -155,6 +168,7 @@ def main(argv=None) -> None:
         "torch": torch.__version__, "transformers": transformers.__version__,
         "git_commit": sh(["git", "-C", str(ROOT), "rev-parse", "HEAD"]),
         "started": time.strftime("%Y-%m-%d %H:%M:%S %Z"),
+        "kernel_k_invariant": None if kernel_check is None else all(r["k_invariant"] for r in kernel_check),
     }
     log = RunLog(ROOT / args.out, {"config": config, "env": env})
     print(f"Machine: {env['chip']} | {env['power']} | low power mode: {env['low_power_mode']}")

@@ -73,20 +73,20 @@ def make_prefix_cache(model: nn.Module, prefix_len: int, device: Any, seed: int 
     return out.past_key_values, prefix_len
 
 
-def _one_pass(model, cache, k, device, lm_head_w):
+def _one_pass(model, cache, k, device, lm_head_w, linear=F.linear):
     ids = torch.randint(0, model.config.vocab_size, (1, k), device=device)
     out = model.model(input_ids=ids, past_key_values=cache, use_cache=True)
-    return F.linear(out.last_hidden_state[0], lm_head_w)   # engine computes logits for all k rows
+    return linear(out.last_hidden_state[0], lm_head_w)   # engine computes logits for all k rows
 
 
-def time_pass(model, cache, prefix_len, k, device, iters=20, warmup=5) -> dict[str, list[float]]:
+def time_pass(model, cache, prefix_len, k, device, iters=20, warmup=5, linear=F.linear) -> dict[str, list[float]]:
     lm_head_w = model.lm_head.weight
     total, dispatch = [], []
     with torch.inference_mode():
         for i in range(warmup + iters):
             _sync(device)
             t0 = time.perf_counter()
-            _one_pass(model, cache, k, device, lm_head_w)
+            _one_pass(model, cache, k, device, lm_head_w, linear)
             t1 = time.perf_counter()
             _sync(device)
             t2 = time.perf_counter()
@@ -97,7 +97,7 @@ def time_pass(model, cache, prefix_len, k, device, iters=20, warmup=5) -> dict[s
     return {"total_ms": total, "dispatch_ms": dispatch}
 
 
-def module_breakdown(model, cache, prefix_len, k, device, iters=10) -> dict[str, float]:
+def module_breakdown(model, cache, prefix_len, k, device, iters=10, linear=F.linear) -> dict[str, float]:
     """Median ms per category per pass, with a device sync around every hooked module."""
     acc: dict[str, list[float]] = {}
     starts: dict[int, float] = {}
@@ -132,7 +132,7 @@ def module_breakdown(model, cache, prefix_len, k, device, iters=10) -> dict[str,
                 h = out.last_hidden_state[0]
                 _sync(device)
                 t0 = time.perf_counter()
-                F.linear(h, lm_head_w)
+                linear(h, lm_head_w)
                 _sync(device)
                 acc_cur["lm_head"] = (time.perf_counter() - t0) * 1e3
                 truncate_kv_cache(cache, prefix_len)
@@ -176,15 +176,16 @@ def linear_bench(model, ks: Sequence[int], device, iters=50, warmup=10) -> list[
 
 
 def run_profile(model, device, ks=(1, 2, 4, 8), prefix_len=128, iters=20, warmup=5,
-                peak_gbs=153.0, breakdown_iters=10, log: Callable[[str], None] = lambda s: None) -> dict[str, Any]:
+                peak_gbs=153.0, breakdown_iters=10, log: Callable[[str], None] = lambda s: None,
+                linear=F.linear) -> dict[str, Any]:
     wb = weight_bytes_per_pass(model, bytes_per_param=next(model.parameters()).element_size())
     out: dict[str, Any] = {"ks": list(ks), "prefix_len": prefix_len, "peak_gbs": peak_gbs,
                            "weight_bytes": wb, "floor_ms": floor_ms(wb, peak_gbs), "passes": {}}
     cache, plen = make_prefix_cache(model, prefix_len, device)
     for k in ks:
         log(f"timing k={k}...")
-        t = time_pass(model, cache, plen, k, device, iters, warmup)
-        b = module_breakdown(model, cache, plen, k, device, breakdown_iters)
+        t = time_pass(model, cache, plen, k, device, iters, warmup, linear)
+        b = module_breakdown(model, cache, plen, k, device, breakdown_iters, linear)
         out["passes"][str(k)] = {
             "total_ms_median": st.median(t["total_ms"]), "dispatch_ms_median": st.median(t["dispatch_ms"]),
             "total_ms": t["total_ms"], "dispatch_ms": t["dispatch_ms"], "breakdown": b,

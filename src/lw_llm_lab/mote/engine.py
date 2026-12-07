@@ -69,8 +69,10 @@ def _r(x: float) -> float:
 
 class MoteEngine:
     def __init__(self, model: Any, eos_id: int, drafter: Optional[Drafter] = None,
-                 device: Any = "cpu", dtype: torch.dtype = torch.float32):
+                 device: Any = "cpu", dtype: torch.dtype = torch.float32,
+                 linear_fn: Callable[..., torch.Tensor] = F.linear):
         self.model = model
+        self.linear_fn = linear_fn          # used for the lm_head projection (F.linear = milestone8)
         self.lm_head_weight: torch.Tensor = model.lm_head.weight
         self.eos_id = eos_id
         self.drafter = drafter
@@ -97,6 +99,7 @@ class MoteEngine:
         trace: bool = False,
     ) -> dict[str, Any]:
         model, lm_head_weight, device = self.model, self.lm_head_weight, self.device
+        linear = self.linear_fn
         eos_id = self.eos_id
         if enable_gear2 and self.drafter is None:
             raise ValueError("enable_gear2=True needs a drafter")
@@ -119,7 +122,7 @@ class MoteEngine:
             base_out = model.model(input_ids=input_ids, use_cache=True)
             cache = base_out.past_key_values
             h_last = base_out.last_hidden_state[0, -1, :]
-            next_logits = F.linear(h_last, lm_head_weight)
+            next_logits = linear(h_last, lm_head_weight)
             prefix_len = input_ids.shape[1]
 
             while len(generated_ids) < max_new_tokens:
@@ -161,7 +164,7 @@ class MoteEngine:
                         )
                         cache = base_out.past_key_values
                         branch_h = base_out.last_hidden_state[0]
-                        branch_logits = F.linear(branch_h, lm_head_weight)
+                        branch_logits = linear(branch_h, lm_head_weight)
 
                         step_lp = F.log_softmax(branch_logits.float(), dim=-1)
                         next_lp, next_ids = step_lp.max(dim=-1)
@@ -224,7 +227,7 @@ class MoteEngine:
                     base_out = model.model(input_ids=block, past_key_values=cache, use_cache=True)
                     cache = base_out.past_key_values
                     block_h = base_out.last_hidden_state[0]
-                    block_logits = F.linear(block_h, lm_head_weight)
+                    block_logits = linear(block_h, lm_head_weight)
 
                     n_accepted = 0
                     for i in range(m):
@@ -277,7 +280,7 @@ class MoteEngine:
                     base_out = model.model(input_ids=step_in, past_key_values=cache, use_cache=True)
                     cache = base_out.past_key_values
                     h_last = base_out.last_hidden_state[0, -1, :]
-                    next_logits = F.linear(h_last, lm_head_weight)
+                    next_logits = linear(h_last, lm_head_weight)
                     prefix_len += 1
 
             self.sync()
