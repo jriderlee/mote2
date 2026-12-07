@@ -1,0 +1,126 @@
+"""How each problem is run. Engine-agnostic: the model is behind `generate_fn`.
+
+Timing protocol (to keep thermal drift and run order from biasing speedups):
+- Arm order is shuffled per problem with a seeded RNG (recorded in the log).
+- Each problem runs `reps` rounds; every round runs every arm once, in that
+  order, so slow drift within a problem hits all arms equally.
+- Elapsed time per arm = median over reps. Token IDs come from rep 0, and
+  `reps_consistent` records whether every rep produced identical IDs.
+- A fixed greedy "probe" prompt is timed every `probe_every` problems. Its
+  tok/s is independent of problem content, so a trend in it means the
+  machine got slower (thermal throttling, power state), not the prompts.
+"""
+from __future__ import annotations
+
+import random
+import time
+from statistics import median
+from typing import Any, Callable, Iterable, Optional, Sequence
+
+from .runlog import RunLog
+from .stats import first_divergence
+
+GenerateFn = Callable[..., dict]
+COUNTER_KEYS = ("gear2", "gear3", "drafted", "accepted", "overturns")
+
+
+def arm_order(task_id: int, names: Sequence[str], seed: int) -> list[str]:
+    order = list(names)
+    random.Random(f"{seed}:{task_id}").shuffle(order)
+    return order
+
+
+def run_problem(
+    task_id: int,
+    inp: Any,
+    arms: dict[str, dict],
+    generate_fn: GenerateFn,
+    reps: int,
+    seed: int,
+) -> tuple[list[str], dict[str, dict]]:
+    order = arm_order(task_id, list(arms), seed)
+    runs: dict[str, list[dict]] = {n: [] for n in arms}
+    for _ in range(reps):
+        for name in order:
+            runs[name].append(generate_fn(inp, **arms[name]))
+
+    out: dict[str, dict] = {}
+    for name in arms:
+        first = runs[name][0]
+        elapsed = [float(r["elapsed"]) for r in runs[name]]
+        rec = {
+            "ids": [int(t) for t in first["ids"]],
+            "text": first["text"],
+            "tokens": int(first["tokens"]),
+            "elapsed_reps": elapsed,
+            "elapsed": median(elapsed),
+            "reps_consistent": all(list(r["ids"]) == list(first["ids"]) for r in runs[name]),
+        }
+        for k in COUNTER_KEYS:
+            if k in first:
+                rec[k] = int(first[k])
+        if "draft_sec" in first:
+            rec["draft_sec"] = median(float(r["draft_sec"]) for r in runs[name])
+        out[name] = rec
+    return order, out
+
+
+def run_eval(
+    problems: Iterable[dict],
+    *,
+    arms: dict[str, dict],
+    generate_fn: GenerateFn,
+    make_input: Callable[[dict], Any],
+    check_pass: Callable[[dict, str], bool],
+    runlog: RunLog,
+    reps: int,
+    seed: int,
+    baseline: str,
+    lossless_arms: Sequence[str] = (),
+    diagnose_fn: Optional[Callable[[Any, list, list, int], dict]] = None,
+    probe_fn: Optional[Callable[[], dict]] = None,
+    probe_every: int = 10,
+    on_problem: Optional[Callable[[int, dict], None]] = None,
+    after_problem: Optional[Callable[[int], None]] = None,
+) -> None:
+    if baseline not in arms:
+        raise ValueError(f"baseline {baseline!r} is not one of the arms")
+    done = runlog.done_task_ids()
+
+    def probe(tag: str) -> None:
+        if probe_fn is not None:
+            runlog.append({"type": "probe", "tag": tag, "t_wall": time.time(), **probe_fn()})
+
+    probe("start")
+    completed = 0
+    for idx, item in enumerate(problems):
+        task_id = int(item["task_id"])
+        if task_id in done:
+            continue
+        inp = make_input(item)
+        order, res = run_problem(task_id, inp, arms, generate_fn, reps, seed)
+        for rec in res.values():
+            rec["pass"] = bool(check_pass(item, rec["text"]))
+
+        base_ids = res[baseline]["ids"]
+        for name, rec in res.items():
+            if name == baseline:
+                continue
+            pos = first_divergence(base_ids, rec["ids"])
+            rec["diverges_at"] = pos
+            if pos is not None and name in lossless_arms and diagnose_fn is not None:
+                rec["divergence"] = diagnose_fn(inp, base_ids, rec["ids"], pos)
+
+        record = {
+            "type": "problem", "idx": idx, "task_id": task_id, "split": item.get("split"),
+            "arm_order": order, "t_wall": time.time(), "arms": res,
+        }
+        runlog.append(record)
+        completed += 1
+        if on_problem:
+            on_problem(idx, record)
+        if after_problem:
+            after_problem(completed)
+        if probe_every and completed % probe_every == 0:
+            probe(f"after_{completed}")
+    probe("end")
