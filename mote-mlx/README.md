@@ -12,11 +12,12 @@ mote "write a python function that checks if a string is a palindrome"
 mote --compare "…"      # plain greedy, then mote, back to back: speedup + identical-token check
 ```
 
-Apple Silicon Macs only (MLX). Needs Python 3.10+.
+Apple Silicon Macs only (MLX). Needs Python 3.11+.
 
 ## Install
 
 ```bash
+uv tool install mote-mlx          # or: pipx install mote-mlx / pip install mote-mlx
 uv tool install ./mote-mlx        # from a checkout of this repo
 ```
 

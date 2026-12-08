@@ -4,7 +4,7 @@ Port of the Gear-1/Gear-2 path of mote.engine.MoteEngine (Gear 3 and tree
 verification were retired, and mvgemv is not needed: MLX's quantized matmul has
 no k=1 -> k=2 cliff). The base model is an mlx-lm 4-bit Qwen2.5; the drafter is
 the trained TokenConditionedMTP, loaded from mote_drafter_mlx.safetensors
-(written by scripts/export_mlx_drafter.py in the research repo; bundled here).
+(exported from the training code, not included; bundled here).
 
 Losslessness contract (same as the PyTorch engine): every emitted token is the
 base model's argmax given the emitted prefix. Gear 2 drafts d1..dm, verifies
