@@ -3,6 +3,7 @@
   mote "write a python function that checks if a string is a palindrome"
   mote --compare "..."          # plain greedy, then Mote, back to back; speedup + identical-token check
   echo "..." | mote --plain     # no UI, just the text (also used automatically when piped)
+  mote chat                     # multi-turn conversation, KV cache kept across turns (see chat.py)
 
 Every number on screen is measured in this run: tok/s = generated tokens / wall time (prompt
 processing included), draft acceptance = accepted drafts / proposed drafts, tokens per pass =
@@ -445,7 +446,8 @@ def cmd_compare(console: Console, engine: Any, tok: Any, prompt: str, args: argp
 def parse_args(argv: Optional[list[str]] = None) -> argparse.Namespace:
     from .engine import MLX_MODEL_ID
 
-    ap = argparse.ArgumentParser(prog="mote", description="Lossless speculative decoding for a 4-bit coder on Apple Silicon.")
+    ap = argparse.ArgumentParser(prog="mote", description="Lossless speculative decoding for a 4-bit coder on Apple Silicon.",
+                                 epilog="multi-turn conversation: mote chat (mote chat --help)")
     ap.add_argument("prompt", nargs="*", help="what to ask (reads stdin if empty)")
     ap.add_argument("--compare", action="store_true", help="run plain greedy, then Mote, and compare speed and tokens")
     ap.add_argument("--greedy", action="store_true", help="plain greedy decoding only (no drafting)")
@@ -459,6 +461,10 @@ def parse_args(argv: Optional[list[str]] = None) -> argparse.Namespace:
 
 def main(argv: Optional[list[str]] = None, console: Optional[Console] = None,
          loader: Optional[Callable[[Console, str, bool], tuple[Any, Any]]] = None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] == "chat":
+        from .chat import main as chat_main
+        return chat_main(argv[1:], console=console, loader=loader)
     args = parse_args(argv)
     console = console or Console(highlight=False)
     prompt = " ".join(args.prompt).strip()

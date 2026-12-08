@@ -23,6 +23,20 @@ uv tool install ./mote-mlx        # from a checkout of this repo
 The first run downloads the 4-bit base model (about 0.9 GB) into `~/.cache/huggingface`; the drafter ships
 with the package.
 
+## Chat
+
+```
+mote chat                          # multi-turn REPL: /reset, /save [path], /exit
+mote chat --context 8192 --system "You are a terse senior engineer."
+printf 'q1\nq2\n' | mote chat      # piped: one turn per line, plain output
+```
+
+The KV cache is kept across turns, so each turn prefills only its new tokens (the stats line shows
+`PREFILL n new · m reused`). History uses Qwen2.5's chat template, with each reply kept as the exact
+tokens generated. When history + message + `--max-tokens` would pass `--context` (default 8,192 of the
+model's 32,768), the oldest turns are dropped. Ctrl-C stops a reply and leaves the history as it was.
+`/save` writes JSON, or Markdown when the path ends in `.md`. End a line with `\` to continue it.
+
 ## Measured (M5 MacBook Air, AC power, 60 MBPP tune problems, 2 reps)
 
 | | tok/s | vs greedy |

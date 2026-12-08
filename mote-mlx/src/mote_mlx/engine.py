@@ -142,8 +142,14 @@ class MoteMLXEngine:
     # ------------------------------------------------------------------ decode
     def stream(self, prompt_ids: list[int], max_new_tokens: int = 384, enable_gear2: bool = True,
                num_drafts: int = 4, h_low: float = 0.8, time_drafts: bool = False,
-               stats: Optional[dict] = None) -> Iterator[int]:
-        """Yield generated token ids as soon as they are committed. Counters go into `stats`."""
+               stats: Optional[dict] = None, cache: Optional[list] = None) -> Iterator[int]:
+        """Yield generated token ids as soon as they are committed. Counters go into `stats`.
+
+        cache: an existing KV cache to continue (multi-turn chat). `prompt_ids` is then only the
+        tokens not yet in it. On return the cache holds an exact prefix of prompt + emitted tokens:
+        everything emitted, except that a final EOS (or, in Gear 1, the last emitted token never
+        being forwarded) may be missing. Callers read `cache[0].offset` to know how much is cached.
+        """
         from mlx_lm.models.cache import make_prompt_cache
 
         if enable_gear2 and self.drafter is None:
@@ -151,7 +157,11 @@ class MoteMLXEngine:
         st = stats if stats is not None else {}
         st.update(gear1=0, gear2=0, drafted=0, accepted=0, draft_sec=0.0, verify_k_hist={})
         eos = self.eos_id
-        cache = make_prompt_cache(self.model)
+        if cache is None:
+            cache = make_prompt_cache(self.model)
+        if not prompt_ids:
+            raise ValueError("prompt_ids must hold at least one uncached token")
+        st["prefill"] = len(prompt_ids)
 
         h = self._forward(mx.array(prompt_ids), cache)
         h_last = h[-1]
@@ -185,11 +195,14 @@ class MoteMLXEngine:
                 st["drafted"] += m
                 st["accepted"] += n_acc
                 st["verify_k_hist"][n_acc] = st["verify_k_hist"].get(n_acc, 0) + 1
-                for tok in [t0] + d[:n_acc]:
+                for j, tok in enumerate([t0] + d[:n_acc]):
+                    if tok == eos:
+                        # keep the cache an exact prefix of prompt + emitted: drop drafts after EOS
+                        self.trim_cache(cache, m - j)
+                        yield tok
+                        return
                     yield tok
                     n += 1
-                    if tok == eos:
-                        return
                 self.trim_cache(cache, m - n_acc)
                 h_last, cur_tok, cur_ent = hb[n_acc], a[n_acc], e[n_acc]
             else:
