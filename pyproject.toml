@@ -26,5 +26,14 @@ dev = [
 mlx = [
     "mlx>=0.32.5",
     "mlx-lm>=0.32.2",
+    "mote-mlx",
     "safetensors>=0.8.0",
 ]
+
+[tool.uv.workspace]
+members = [
+    "mote-mlx",
+]
+
+[tool.uv.sources]
+mote-mlx = { workspace = true, editable = true }

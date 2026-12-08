@@ -57,7 +57,7 @@ def main(argv=None) -> None:
     ap.add_argument("--probe-every", type=int, default=10)
     ap.add_argument("--near-tie", type=float, default=0.25)
     ap.add_argument("--model", default=None)
-    ap.add_argument("--drafter", default=str(ROOT / "mote_drafter_mlx.safetensors"))
+    ap.add_argument("--drafter", default=None, help="default: the drafter bundled with mote-mlx")
     ap.add_argument("--out", required=True)
     args = ap.parse_args(argv)
 
@@ -68,6 +68,7 @@ def main(argv=None) -> None:
     arms = {n: dict(ARM_REGISTRY[n]) for n in names}
     equivalences = {a: r for a, r in EQUIVALENCES.items() if a in arms and r in arms}
     model_id = args.model or mote_mlx.MLX_MODEL_ID
+    args.drafter = args.drafter or mote_mlx.DRAFTER_PATH
     engine, tokenizer = mote_mlx.load_mote_mlx(model_id, args.drafter)
     eos = engine.eos_id
 

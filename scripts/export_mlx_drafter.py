@@ -3,7 +3,7 @@
 
   uv run --group mlx python scripts/export_mlx_drafter.py
 
-Writes mote_drafter_mlx.safetensors with:
+Writes mote-mlx/src/mote_mlx/mote_drafter_mlx.safetensors (bundled with the `mote` package) with:
   drafter weights (FP16, same names as the PyTorch state_dict: norm_h.weight, fuse.weight, ...)
   shortlist_ids   int32 [12288]   (built exactly as mote.core.build_freq_shortlist does)
 and metadata (hidden_size, model ids, source checkpoint sha256).
@@ -34,7 +34,7 @@ MLX_MODEL_ID = "mlx-community/Qwen2.5-1.5B-Instruct-4bit"
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--ckpt", default=str(ROOT / "mtp_v2_onpolicy_qwen1_5b.pt"))
-    ap.add_argument("--out", default=str(ROOT / "mote_drafter_mlx.safetensors"))
+    ap.add_argument("--out", default=str(ROOT / "mote-mlx/src/mote_mlx/mote_drafter_mlx.safetensors"))
     ap.add_argument("--mlx-model", default=MLX_MODEL_ID)
     ap.add_argument("--shortlist-tokens", type=int, default=12_288)
     args = ap.parse_args()

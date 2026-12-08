@@ -10,6 +10,12 @@ resolution-markers = [
     "python_full_version < '3.14' and sys_platform != 'emscripten' and sys_platform != 'win32'",
 ]
 
+[manifest]
+members = [
+    "lw-llm-lab",
+    "mote-mlx",
+]
+
 [[package]]
 name = "accelerate"
 version = "1.16.0"
@@ -406,6 +412,7 @@ dev = [
 mlx = [
     { name = "mlx" },
     { name = "mlx-lm" },
+    { name = "mote-mlx" },
     { name = "safetensors" },
 ]
 
@@ -423,6 +430,7 @@ dev = [{ name = "pytest", specifier = ">=9.2.0" }]
 mlx = [
     { name = "mlx", specifier = ">=0.32.5" },
     { name = "mlx-lm", specifier = ">=0.32.2" },
+    { name = "mote-mlx", editable = "mote-mlx" },
     { name = "safetensors", specifier = ">=0.8.0" },
 ]
 
@@ -653,6 +661,27 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/28/1a/7c90ef75e831b9cc8ce01b8461d04b05ce9579318c77723131e1097ddfc6/mlx_metal-0.32.5-py3-none-macosx_15_0_arm64.whl", hash = "sha256:4d1803083d1d04092ebb0fdbc1e204bbc6c4c1ddce3732a2409b33ff3b04e26c", size = 45784509, upload-time = "2026-11-25T05:32:41.636Z" },
     { url = "https://files.pythonhosted.org/packages/e7/a3/d8420d6f61fb704fd14be453eb1993baa01310155783c128739db3d7acd7/mlx_metal-0.32.5-py3-none-macosx_26_0_arm64.whl", hash = "sha256:b63657c86bcdce634536717b2415464da7b944ef09134cb96e90b3dc8ad043eb", size = 80318564, upload-time = "2026-11-25T05:32:47.129Z" },
     { url = "https://files.pythonhosted.org/packages/dc/a6/e139699af937908de4d570f2ab26c04be6aa16091da814c346186514c694/mlx_metal-0.32.5-py3-none-macosx_27_0_arm64.whl", hash = "sha256:4dc95a2960b5431ceb8f6a1bd7621449c09b71c43a4b864c92dbbf7ec8e01570", size = 80312622, upload-time = "2026-11-25T05:32:53.048Z" },
+]
+
+[[package]]
+name = "mote-mlx"
+version = "0.1.0"
+source = { editable = "mote-mlx" }
+dependencies = [
+    { name = "huggingface-hub" },
+    { name = "mlx" },
+    { name = "mlx-lm" },
+    { name = "rich" },
+    { name = "tqdm" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "huggingface-hub", specifier = ">=1.0" },
+    { name = "mlx", specifier = ">=0.32.5" },
+    { name = "mlx-lm", specifier = ">=0.32.2" },
+    { name = "rich", specifier = ">=14.0" },
+    { name = "tqdm", specifier = ">=4.66" },
 ]
 
 [[package]]

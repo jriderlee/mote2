@@ -9,7 +9,7 @@ pytest.importorskip("mlx_lm")
 from mlx_lm.models.cache import make_prompt_cache  # noqa: E402
 from mlx_lm.models.qwen2 import Model, ModelArgs  # noqa: E402
 
-from lw_llm_lab.mote.mote_mlx import DRAFTER_KEYS, MLXDrafter, MoteMLXEngine  # noqa: E402
+from mote_mlx.engine import DRAFTER_KEYS, MLXDrafter, MoteMLXEngine  # noqa: E402
 
 H, V = 64, 512
 
