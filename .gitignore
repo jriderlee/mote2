@@ -8,3 +8,13 @@ wheels/
 
 # Virtual environments
 .venv
+
+# Test / tooling caches
+.pytest_cache/
+
+# macOS
+.DS_Store
+
+# Local artifacts (not for the public repo)
+audit_bundle.txt
+mtp_heads_qwen1_5b.pt

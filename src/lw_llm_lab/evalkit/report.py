@@ -152,8 +152,14 @@ def summarize(
     equiv_goal("G0-2 lossless", [n for n in present if equiv[n] == baseline],
                f"every divergence is an FP16 tie (top-2 pair, gap < {near_tie})")
 
+    cool = [p for p in probes if p.get("type") == "cooldown"]
+    probes = [p for p in probes if p.get("type") != "cooldown"]
     tok = [p["tok_s"] for p in probes]
     thermal: dict[str, Any] = {"probe_tok_s": tok}
+    if cool:
+        thermal["cooldown"] = {"checks": len(cool), "waits": sum(1 for c in cool if c["waited_s"] > 0),
+                               "waited_s": sum(c["waited_s"] for c in cool),
+                               "unrecovered": sum(1 for c in cool if not c["recovered"])}
     if len(tok) >= 3:
         k = max(1, len(tok) // 3)
         first, last = mean(tok[:k]), mean(tok[-k:])
@@ -245,6 +251,10 @@ def format_report(s: dict[str, Any]) -> str:
             f"{flips:>10} {p:>6} {exact:>7} {_fmt(a['tau_g2'], '.2f'):>7} {_fmt(acc, '.1f'):>6} "
             f"{_fmt(a['draft_ms'], '.2f'):>8} {a['gear3_per_problem']:>5.1f} {a['gear3_cuts']:>5d}"
         )
+    cd = s["thermal"].get("cooldown")
+    if cd:
+        lines += ["", f"Cool-down: {cd['checks']} checks, paused {cd['waits']} times for {cd['waited_s']:.0f} s total"
+                      f"; {cd['unrecovered']} checks gave up before recovering"]
     lines += ["", "Goalposts:"]
     for g in s["goalposts"]:
         lines.append(f"  [{g['status']:<4}] {g['name']}: {g['detail']}")

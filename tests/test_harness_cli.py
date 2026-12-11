@@ -82,3 +82,28 @@ def test_report_cli_runs_and_exit_code_reflects_goalposts(tmp_path):
                          capture_output=True, text=True)
     assert out.returncode == 0, out.stderr
     assert "1.30x" in out.stdout and "G0-2 lossless" in out.stdout
+
+
+def test_stage2d_arms_all_claim_losslessness():
+    arms = rh.select_arms("stage2d", "Greedy")
+    eq = rh.equivalences_of(arms, "Greedy")
+    assert set(eq) == {n for n in arms if n != "Greedy"} and set(eq.values()) == {"Greedy"}
+    pytest.importorskip("torch")
+    from lw_llm_lab.mote.tree import PRESETS
+    assert all(arms[n].get("tree") in PRESETS for n in arms if "Tree" in n)
+
+
+def test_final_preset_equivalences_respect_kernels():
+    arms = rh.select_arms("final", "Greedy")
+    assert rh.equivalences_of(arms, "Greedy", "mvgemv") == {
+        "MoteV2_G2_D4": "Greedy",
+        "MoteV2_Unified_D4_Fixed": "MoteV2_G3_Only",
+        "MoteV2_G2_D4_Torch": "Greedy_Torch",       # torch arm compared with torch greedy, never the kernel's
+    }
+
+
+def test_older_presets_keep_their_equivalences():
+    arms = rh.select_arms("stage1", "Greedy")
+    assert rh.equivalences_of(arms, "Greedy") == {
+        "MoteV2_G2_D4": "Greedy", "MoteV2_Unified_D4_Fixed": "MoteV2_G3_Only",
+        "MoteV2_Unified_D3_Fixed": "MoteV2_G3_Only"}

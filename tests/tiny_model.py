@@ -99,3 +99,31 @@ class RandomDrafter:
 
     def __call__(self, h_last, t0, m, context):
         return torch.randint(0, VOCAB, (m,), generator=self.g).tolist()
+
+
+class TreeOracle(OracleDrafter):
+    """Tree drafts from the model itself: node (parent, rank) gets the parent's rank-th most
+    likely token. swap_depth1=True swaps ranks 0 and 1 under t0, so the true greedy token sits
+    in the SECOND depth-1 branch: acceptance must go through non-contiguous KV slots."""
+
+    def __init__(self, model, swap_depth1=False):
+        super().__init__(model)
+        self.swap_depth1 = swap_depth1
+
+    def draft_tree(self, h_last, t0, spec, context):
+        base = context.input_ids[0].tolist() + list(context.generated_ids) + [t0]
+        seqs = {0: base}
+        out = []
+        for i, (p, r) in enumerate(spec.nodes):
+            parent = seqs[p + 1]
+            order = torch.topk(logits_of(self.model, parent), r + 2).indices.tolist()
+            if self.swap_depth1 and p == -1:
+                order[0], order[1] = order[1], order[0]
+            out.append(order[r])
+            seqs[i + 1] = parent + [order[r]]
+        return out
+
+
+class RandomTreeDrafter(RandomDrafter):
+    def draft_tree(self, h_last, t0, spec, context):
+        return torch.randperm(VOCAB, generator=self.g)[: spec.n].tolist()

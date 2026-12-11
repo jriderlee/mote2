@@ -162,3 +162,30 @@ def build_freq_shortlist(tokenizer: Any, lm_head_w: torch.Tensor, max_tokens: in
     short_mb = shortlist_weight.numel() * 2 / 1e6
     print(f"Built Freq Python shortlist: {len(keep_ids):,} tokens ({short_mb:.1f} MB vs {full_mb:.1f} MB full)")
     return shortlist_ids, shortlist_weight
+
+
+def compact_kv_cache(cache: Any, keep_start: int, src_slots: list[int]):
+    """Keep slots [0, keep_start) plus `src_slots` (in order), packed right after keep_start;
+    drop everything else. In place: only the kept tail entries are moved, not the whole cache."""
+    n = len(src_slots)
+    new_len = keep_start + n
+    contiguous = src_slots == list(range(keep_start, new_len))
+
+    def fix(t: torch.Tensor) -> torch.Tensor:
+        if n and not contiguous:
+            idx = torch.tensor(src_slots, device=t.device, dtype=torch.long)
+            t[:, :, keep_start:new_len] = t.index_select(2, idx)
+        return t[:, :, :new_len, :]
+
+    if hasattr(cache, "key_cache") and hasattr(cache, "value_cache"):
+        for i in range(len(cache.key_cache)):
+            cache.key_cache[i] = fix(cache.key_cache[i])
+            cache.value_cache[i] = fix(cache.value_cache[i])
+    elif hasattr(cache, "layers"):
+        for layer in cache.layers:
+            if layer.keys is not None:
+                layer.keys = fix(layer.keys)
+                layer.values = fix(layer.values)
+    if hasattr(cache, "_seen_tokens"):
+        cache._seen_tokens = new_len
+    return cache

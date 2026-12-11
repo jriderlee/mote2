@@ -24,6 +24,39 @@ GenerateFn = Callable[..., dict]
 COUNTER_KEYS = ("gear2", "gear3", "gear3_cuts", "drafted", "accepted", "overturns")
 
 
+class ThermalGate:
+    """Before every `every`-th problem, time the fixed probe. If it runs more than `threshold`
+    below the reference (the first probe of the run), sleep `wait_s` and re-probe, up to
+    `max_wait_s`. A fanless laptop then runs every arm at roughly the same clock, so absolute
+    tok/s and cross-run speedups become comparable, not just within-problem ratios."""
+
+    def __init__(self, probe_fn: Callable[[], dict], threshold: float = 0.03, every: int = 5,
+                 wait_s: float = 10.0, max_wait_s: float = 300.0, sleep: Callable[[float], None] = time.sleep):
+        self.probe_fn, self.threshold, self.every = probe_fn, threshold, every
+        self.wait_s, self.max_wait_s, self.sleep = wait_s, max_wait_s, sleep
+        self.reference: Optional[float] = None
+        self.calls = 0
+
+    def __call__(self, i: int) -> Optional[dict]:
+        first = self.reference is None
+        self.calls += 1
+        if not first and (self.calls - 1) % self.every:
+            return None
+        tok_s = [float(self.probe_fn()["tok_s"])]
+        if first:
+            self.reference = tok_s[0]
+            return {"type": "cooldown", "before_idx": i, "reference": self.reference,
+                    "probes": tok_s, "waited_s": 0, "recovered": True}
+        floor = self.reference * (1 - self.threshold)
+        waited = 0.0
+        while tok_s[-1] < floor and waited < self.max_wait_s:
+            self.sleep(self.wait_s)
+            waited += self.wait_s
+            tok_s.append(float(self.probe_fn()["tok_s"]))
+        return {"type": "cooldown", "before_idx": i, "reference": self.reference, "probes": tok_s,
+                "waited_s": waited, "recovered": tok_s[-1] >= floor}
+
+
 def arm_order(task_id: int, names: Sequence[str], seed: int) -> list[str]:
     order = list(names)
     random.Random(f"{seed}:{task_id}").shuffle(order)
@@ -85,6 +118,7 @@ def run_eval(
     probe_every: int = 10,
     on_problem: Optional[Callable[[int, dict], None]] = None,
     after_problem: Optional[Callable[[int], None]] = None,
+    before_problem: Optional[Callable[[int], Optional[dict]]] = None,
 ) -> None:
     if baseline not in arms:
         raise ValueError(f"baseline {baseline!r} is not one of the arms")
@@ -108,6 +142,10 @@ def run_eval(
         task_id = int(item["task_id"])
         if task_id in done:
             continue
+        if before_problem is not None:
+            gate_rec = before_problem(idx)
+            if gate_rec is not None:
+                runlog.append({**gate_rec, "t_wall": time.time()})
         inp = make_input(item)
         order, res = run_problem(task_id, inp, arms, generate_fn, reps, seed)
         for rec in res.values():

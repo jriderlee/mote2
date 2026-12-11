@@ -36,11 +36,13 @@ import torch.nn.functional as F
 from .core import (
     TokenConditionedMTP,
     build_multistep_mask,
+    compact_kv_cache,
     compute_entropy_and_margin,
     entropy_and_margin_rows,
     prune_multistep_kv_cache,
     truncate_kv_cache,
 )
+from .tree import TreeSpec, resolve as resolve_tree
 
 Drafter = Callable[..., list]
 
@@ -62,6 +64,30 @@ class MTPDrafter:
     def __call__(self, h_last: torch.Tensor, t0: int, m: int, context: DraftContext) -> list[int]:
         return self.mtp.draft(h_last, t0, self.embed_tokens, self.shortlist_ids, self.shortlist_weight, m)
 
+    def draft_tree(self, h_last: torch.Tensor, t0: int, spec: TreeSpec, context: DraftContext) -> list[int]:
+        """One MTP step per tree depth, batched over that depth's parents.
+        For a chain this is exactly mtp.draft (same recurrence, top-1 = argmax)."""
+        tokens: list[Optional[torch.Tensor]] = [None] * spec.n
+        states = {0: h_last}
+        toks = {0: torch.tensor(t0, device=h_last.device, dtype=torch.long)}
+        parents = [0]
+        while parents:
+            hs = torch.stack([states[p] for p in parents])
+            tk = torch.stack([toks[p] for p in parents])
+            h_new = self.mtp.step(hs, self.embed_tokens(tk))
+            logits = F.linear(h_new, self.shortlist_weight)
+            max_rank = max(r for p in parents for _, r in spec.children[p])
+            top = self.shortlist_ids[torch.topk(logits, max_rank + 1, dim=-1).indices]
+            nxt = []
+            for row, p in enumerate(parents):
+                for c, r in spec.children[p]:
+                    tokens[c] = top[row, r]
+                    if c + 1 in spec.children:
+                        states[c + 1], toks[c + 1] = h_new[row], top[row, r]
+                        nxt.append(c + 1)
+            parents = nxt
+        return torch.stack(tokens).tolist()
+
 
 def _r(x: float) -> float:
     return round(float(x), 6)
@@ -73,11 +99,23 @@ class MoteEngine:
                  linear_fn: Callable[..., torch.Tensor] = F.linear):
         self.model = model
         self.linear_fn = linear_fn          # used for the lm_head projection (F.linear = milestone8)
+        self._tree_cache: dict[TreeSpec, tuple[torch.Tensor, torch.Tensor]] = {}
         self.lm_head_weight: torch.Tensor = model.lm_head.weight
         self.eos_id = eos_id
         self.drafter = drafter
         self.device = device
         self.dtype = dtype
+
+    def _tree_tensors(self, spec: TreeSpec) -> tuple[torch.Tensor, torch.Tensor]:
+        """Cached per tree: additive [k, k] ancestor mask (0 / dtype-min) and block depths."""
+        if spec not in self._tree_cache:
+            neg = torch.finfo(self.dtype).min
+            anc = spec.ancestor_mask().to(self.device)
+            bias = torch.where(anc, torch.zeros((), dtype=self.dtype, device=self.device),
+                               torch.full((), neg, dtype=self.dtype, device=self.device))
+            depths = torch.tensor(spec.block_depths, device=self.device, dtype=torch.long)
+            self._tree_cache[spec] = (bias, depths)
+        return self._tree_cache[spec]
 
     def sync(self) -> None:
         if str(self.device) == "mps":
@@ -97,9 +135,13 @@ class MoteEngine:
         lookahead_depth: int = 5,
         gear3_aware_acceptance: bool = False,
         trace: bool = False,
+        tree: Any = None,
     ) -> dict[str, Any]:
         model, lm_head_weight, device = self.model, self.lm_head_weight, self.device
         linear = self.linear_fn
+        spec = resolve_tree(tree)
+        if spec is not None and not hasattr(self.drafter, "draft_tree"):
+            raise ValueError("tree verification needs a drafter with draft_tree()")
         eos_id = self.eos_id
         if enable_gear2 and self.drafter is None:
             raise ValueError("enable_gear2=True needs a drafter")
@@ -216,6 +258,69 @@ class MoteEngine:
                         break
 
                     gear2_bursts += 1
+
+                    if spec is not None and remaining >= spec.max_depth + 1:
+                        # ---------- tree verification: [t0, node0..node_{n-1}] in one pass ----------
+                        td0 = time.perf_counter()
+                        drafts = self.drafter.draft_tree(h_last, t0, spec, DraftContext(input_ids, generated_ids))
+                        draft_time_sec += time.perf_counter() - td0
+                        drafted_total += spec.n
+                        k = spec.n + 1
+                        anc_bias, depths = self._tree_tensors(spec)
+                        mask = torch.zeros((1, 1, k, prefix_len + k), device=device, dtype=self.dtype)
+                        mask[0, 0, :, prefix_len:] = anc_bias
+                        base_out = model.model(
+                            input_ids=torch.tensor([[t0] + drafts], device=device, dtype=torch.long),
+                            attention_mask=mask,
+                            position_ids=(prefix_len + depths).unsqueeze(0),
+                            cache_position=torch.arange(prefix_len, prefix_len + k, device=device, dtype=torch.long),
+                            past_key_values=cache,
+                            use_cache=True,
+                        )
+                        cache = base_out.past_key_values
+                        block_h = base_out.last_hidden_state[0]
+                        block_logits = linear(block_h, lm_head_weight)
+
+                        # Walk from t0: at each node take the model's argmax and follow the child holding it.
+                        am = torch.argmax(block_logits, dim=-1).tolist()
+                        path: list[int] = []
+                        cur = 0
+                        while True:
+                            nxt = next((c for c, _ in spec.children.get(cur, ()) if drafts[c] == am[cur]), None)
+                            if nxt is None:
+                                break
+                            path.append(nxt)
+                            cur = nxt + 1
+
+                        if gear3_aware_acceptance and enable_gear3 and path:
+                            rows = [0] + [c + 1 for c in path[:-1]]   # distribution each path token came from
+                            ents, margins = entropy_and_margin_rows(block_logits[rows])
+                            for s_ in range(len(path)):
+                                if ents[s_] > h_high and margins[s_] < beta_margin:
+                                    path = path[:s_]
+                                    gear3_cuts += 1
+                                    force_gear3 = True
+                                    break
+                                if trace:
+                                    tr.append([len(generated_ids) + 1 + s_, 4, _r(ents[s_]), _r(margins[s_])])
+                        accepted_total += len(path)
+
+                        hit_eos = False
+                        for tok in [t0] + [drafts[c] for c in path]:
+                            generated_ids.append(tok)
+                            if tok == eos_id:
+                                hit_eos = True
+                                break
+                        if hit_eos:
+                            break
+
+                        cache = compact_kv_cache(cache, prefix_len + 1, [prefix_len + 1 + c for c in path])
+                        last = path[-1] + 1 if path else 0
+                        h_last = block_h[last]
+                        next_logits = block_logits[last]
+                        prefix_len += 1 + len(path)
+                        continue
+
                     m = min(num_drafts, remaining - 1)
 
                     td0 = time.perf_counter()

@@ -48,7 +48,7 @@ def read_runlog(path: PathLike) -> tuple[dict[str, Any], list[dict[str, Any]], l
     for r in records[1:]:
         if r.get("type") == "problem":
             problems[int(r["task_id"])] = r
-        elif r.get("type") == "probe":
+        elif r.get("type") in ("probe", "cooldown"):
             probes.append(r)
     return records[0], list(problems.values()), probes
 

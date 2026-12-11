@@ -85,12 +85,13 @@ class MVGemv:
         self._dummy: Optional[torch.Tensor] = None
         self._group_size_ok = True
         self.calls = 0
+        self.enabled = True          # harness flips this per arm; disabled -> plain F.linear
         if backend == "metal":
             self.lib = torch.mps.compile_shader(_KERNEL)
 
     def applicable(self, x: torch.Tensor, w: torch.Tensor) -> bool:
         rows = x.numel() // x.shape[-1]
-        return (x.device.type == self.device_type and x.dtype == w.dtype == torch.float16
+        return (self.enabled and x.device.type == self.device_type and x.dtype == w.dtype == torch.float16
                 and self.min_k <= rows <= MAX_K and w.shape[1] % 4 == 0
                 and w.shape[0] % ROWS_PER_SIMDGROUP == 0)
 

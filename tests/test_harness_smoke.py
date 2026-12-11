@@ -63,3 +63,28 @@ def test_harness_end_to_end_on_tiny_model(tmp_path, monkeypatch):
     assert a["Greedy"]["passes"] + a["Greedy"]["n"] > 0
     rec = json.loads(out.read_text().splitlines()[2])
     assert "trace" in rec["arms"]["MoteV2_G3_Only"] and rec["arms"]["MoteV2_G3_Only"]["trace"]
+
+
+def test_harness_final_preset_with_cooldown(tmp_path, monkeypatch):
+    spec = importlib.util.spec_from_file_location("run_harness_smoke2", ROOT / "run_harness.py")
+    rh = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(rh)
+    model = make_model(0)
+    engine = MoteEngine(model, eos_id=-1, drafter=OracleDrafter(model))
+    monkeypatch.setattr(load_mod, "load_mote", lambda *a, **k: (engine, FakeTokenizer()))
+    monkeypatch.setattr(load_mod, "format_mbpp_prompt",
+                        lambda tok, prompt, tests, device: torch.tensor([[len(prompt) % 200 + 1, 7, 9]]))
+    problems = [{"task_id": 950 + i, "prompt": "y" * (i * 7 + 2), "test_list": ["assert f() == 1"],
+                 "test_imports": [], "split": "train"} for i in range(3)]
+    monkeypatch.setattr(rh.mbpp, "load_problems", lambda pool, limit=None: problems)
+    out = tmp_path / "final.jsonl"
+    rh.main(["--pool", "tune", "--arms", "final", "--kernel", "mvgemv", "--kernel-backend", "reference",
+             "--reps", "1", "--max-new-tokens", "20", "--cooldown", "--cooldown-every", "1",
+             "--cooldown-wait", "0", "--cooldown-max", "0", "--out", str(out)])
+    lines = [json.loads(x) for x in out.read_text().splitlines()]
+    assert sum(1 for r in lines if r.get("type") == "cooldown") >= 3
+    s = summarize(out, n_boot=100)
+    assert s["thermal"]["cooldown"]["checks"] >= 3
+    goals = {g["name"].split()[0]: g["status"] for g in s["goalposts"]}
+    assert goals["G0-2"] == "PASS" and goals["G1-2"] == "PASS"
+    assert s["arms"]["MoteV2_G2_D4_Torch"]["equiv_ref"] == "Greedy_Torch"

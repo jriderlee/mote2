@@ -27,7 +27,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from lw_llm_lab.evalkit import mbpp, protocol  # noqa: E402
 from lw_llm_lab.evalkit.runlog import RunLog  # noqa: E402
 
-ENGINE_FILES = [ROOT / "src/lw_llm_lab/mote" / f for f in ("core.py", "engine.py", "load.py", "mvgemv.py")]
+ENGINE_FILES = [ROOT / "src/lw_llm_lab/mote" / f for f in ("core.py", "engine.py", "load.py", "mvgemv.py", "tree.py")]
 
 # Arm configs are passed straight to MoteEngine.generate(**cfg).
 _OLD = dict(gear3_aware_acceptance=False)    # milestone8 gating (the bug)
@@ -41,10 +41,21 @@ ARM_REGISTRY: dict[str, dict] = {
     "MoteV2_Unified_D3":       dict(enable_gear2=True, enable_gear3=True, num_drafts=3, h_low=0.6, h_high=1.2, beta_margin=0.15, **_OLD),
     "MoteV2_Unified_D4_Fixed": dict(enable_gear2=True, enable_gear3=True, num_drafts=4, h_low=0.8, h_high=1.2, beta_margin=0.15, **_FIX),
     "MoteV2_Unified_D3_Fixed": dict(enable_gear2=True, enable_gear3=True, num_drafts=3, h_low=0.6, h_high=1.2, beta_margin=0.15, **_FIX),
+    # Stage 2d: tree verification (Gear 2 only, so lossless -> must equal Greedy)
+    "MoteV2_G2_Tree_Chain4":   dict(enable_gear2=True, enable_gear3=False, h_low=0.8, tree="chain4"),
+    "MoteV2_G2_Tree_Chain7":   dict(enable_gear2=True, enable_gear3=False, h_low=0.8, tree="chain7"),
+    "MoteV2_G2_Tree_W2D4":     dict(enable_gear2=True, enable_gear3=False, h_low=0.8, tree="w2d4"),
+    "MoteV2_G2_Tree_W3D3":     dict(enable_gear2=True, enable_gear3=False, h_low=0.8, tree="w3d3"),
+    # per-arm kernel override (the run's --kernel is the default for arms without one)
+    "Greedy_Torch":            dict(enable_gear2=False, enable_gear3=False, kernel="torch"),
+    "MoteV2_G2_D4_Torch":      dict(enable_gear2=True, enable_gear3=False, num_drafts=4, h_low=0.8, kernel="torch"),
 }
 PRESETS = {
     "stage0": "Greedy,MoteV2_G2_D4,MoteV2_Unified_D4",   # same three arms as results_1_5b_mote_v2_mbpp.json
     "stage1": "Greedy,MoteV2_G2_D4,MoteV2_Unified_D4,MoteV2_G3_Only,MoteV2_Unified_D4_Fixed,MoteV2_Unified_D3_Fixed",
+    "stage2d": "Greedy,MoteV2_G2_D4,MoteV2_G2_Tree_Chain4,MoteV2_G2_Tree_Chain7,MoteV2_G2_Tree_W2D4,MoteV2_G2_Tree_W3D3",
+    # run with --kernel mvgemv: arms without a kernel key use the custom kernel
+    "final": "Greedy,MoteV2_G2_D4,MoteV2_G3_Only,MoteV2_Unified_D4_Fixed,Greedy_Torch,MoteV2_G2_D4_Torch",
 }
 DEFAULT_ARMS = "stage0"
 ENGINE_DEFAULTS = dict(enable_gear2=True, enable_gear3=True, num_drafts=3, h_low=0.6, h_high=1.2, beta_margin=0.15,
@@ -56,27 +67,33 @@ def full_cfg(cfg: dict) -> dict:
     return {**ENGINE_DEFAULTS, **cfg}
 
 
-def equivalences_of(arms: dict[str, dict], baseline: str) -> dict[str, str]:
+def equivalences_of(arms: dict[str, dict], baseline: str, default_kernel: str = "torch") -> dict[str, str]:
     """Which arm each arm must reproduce token-for-token (up to FP16 ties).
 
-    - Gear 2 without Gear 3 is lossless: must equal the (greedy) baseline.
+    - Gear 2 without Gear 3 is lossless: must equal a greedy arm using the SAME kernel
+      (the baseline if it qualifies). Different kernels round differently, so a torch
+      arm is never compared with a custom-kernel greedy.
     - Gear 2 + Gear 3 with the fix must equal the Gear-3-only arm with the same
-      Gear-3 settings. Old-gating Unified arms claim nothing (that is the bug).
+      Gear-3 settings and kernel. Old-gating Unified arms claim nothing (that is the bug).
     """
     g3_keys = ("h_high", "beta_margin", "num_branches", "lookahead_depth")
-    b = full_cfg(arms[baseline])
+    kern = {n: c.get("kernel", default_kernel) for n, c in arms.items()}
+    greedy = [n for n, c in arms.items() if not full_cfg(c)["enable_gear2"] and not full_cfg(c)["enable_gear3"]]
+    greedy.sort(key=lambda n: n != baseline)      # prefer the baseline
     out: dict[str, str] = {}
     for name, c in arms.items():
         f = full_cfg(c)
-        if name == baseline or not f["enable_gear2"]:
+        if name in greedy or not f["enable_gear2"]:
             continue
         if not f["enable_gear3"]:
-            if not b["enable_gear2"] and not b["enable_gear3"]:
-                out[name] = baseline
+            ref = next((g for g in greedy if kern[g] == kern[name]), None)
+            if ref is not None:
+                out[name] = ref
         elif f["gear3_aware_acceptance"]:
             for r, rc in arms.items():
                 g = full_cfg(rc)
-                if not g["enable_gear2"] and g["enable_gear3"] and all(g[k] == f[k] for k in g3_keys):
+                if (not g["enable_gear2"] and g["enable_gear3"] and kern[r] == kern[name]
+                        and all(g[k] == f[k] for k in g3_keys)):
                     out[name] = r
                     break
     return out
@@ -117,6 +134,13 @@ def parse_args(argv=None) -> argparse.Namespace:
     ap.add_argument("--near-tie", type=float, default=0.25, help="top-2 logit gap counted as an FP16 tie")
     ap.add_argument("--kernel", choices=["torch", "mvgemv"], default="torch",
                     help="mvgemv: custom Metal multi-vector GEMV for every linear with 1..8 rows")
+    ap.add_argument("--kernel-backend", choices=["metal", "reference"], default="metal", help=argparse.SUPPRESS)
+    ap.add_argument("--cooldown", action="store_true",
+                    help="thermal gate: probe every --cooldown-every problems; pause while > threshold below start")
+    ap.add_argument("--cooldown-every", type=int, default=5)
+    ap.add_argument("--cooldown-threshold", type=float, default=0.03)
+    ap.add_argument("--cooldown-wait", type=float, default=10.0)
+    ap.add_argument("--cooldown-max", type=float, default=300.0)
     ap.add_argument("--kernel-min-k", type=int, default=1,
                     help="with --kernel mvgemv, only use it for >= this many rows (2 = keep torch GEMV for k=1)")
     ap.add_argument("--out", required=True, help="JSONL run log (re-running the same command resumes it)")
@@ -126,7 +150,10 @@ def parse_args(argv=None) -> argparse.Namespace:
 def main(argv=None) -> None:
     args = parse_args(argv)
     arms = select_arms(args.arms, args.baseline)
-    equivalences = equivalences_of(arms, args.baseline)
+    for n, c in arms.items():
+        if c.get("kernel", args.kernel) == "mvgemv" and args.kernel != "mvgemv":
+            raise SystemExit(f"arm {n} wants the custom kernel; run with --kernel mvgemv")
+    equivalences = equivalences_of(arms, args.baseline, args.kernel)
     engine_sha = hashlib.sha256(b"".join(f.read_bytes() for f in ENGINE_FILES)).hexdigest()[:16]
 
     import torch
@@ -137,11 +164,12 @@ def main(argv=None) -> None:
 
     engine, tokenizer = load_mote(MODEL_ID, str(ROOT / MTP_CKPT_PATH))
     kernel_check = None
+    mv = None
     if args.kernel == "mvgemv":
         from lw_llm_lab.mote import mvgemv
         sys.path.insert(0, str(ROOT))
         from profile_forward import check_kernel
-        mv = mvgemv.MVGemv("metal", min_k=args.kernel_min_k)
+        mv = mvgemv.MVGemv(args.kernel_backend, min_k=args.kernel_min_k)
         kernel_check = check_kernel(mv, engine.model, engine.device)
         mvgemv.patch_linears(engine.model, mv)
         engine.linear_fn = mv.linear
@@ -155,6 +183,9 @@ def main(argv=None) -> None:
         "arms": arms, "baseline": args.baseline, "equivalences": equivalences, "reps": args.reps, "seed": args.seed,
         "max_new_tokens": args.max_new_tokens, "probe_every": args.probe_every,
         "near_tie": args.near_tie, "kernel": args.kernel, "kernel_min_k": args.kernel_min_k,
+        "cooldown": None if not args.cooldown else {
+            "every": args.cooldown_every, "threshold": args.cooldown_threshold,
+            "wait_s": args.cooldown_wait, "max_wait_s": args.cooldown_max},
         "model_id": MODEL_ID, "dtype": str(engine.dtype), "device": str(engine.device),
         "mtp_ckpt": MTP_CKPT_PATH, "mtp_ckpt_sha256": sha256_file(ROOT / MTP_CKPT_PATH),
         "engine_sha256": engine_sha,
@@ -173,7 +204,13 @@ def main(argv=None) -> None:
     log = RunLog(ROOT / args.out, {"config": config, "env": env})
     print(f"Machine: {env['chip']} | {env['power']} | low power mode: {env['low_power_mode']}")
 
+    def use_kernel(cfg):
+        if mv is not None:
+            mv.enabled = cfg.get("kernel", args.kernel) == "mvgemv"
+
     def generate(inp, **cfg):
+        use_kernel(cfg)
+        cfg.pop("kernel", None)
         cfg.setdefault("max_new_tokens", args.max_new_tokens)
         out = engine.generate(inp, trace=True, **cfg)
         out["text"] = tokenizer.decode(out["ids"], skip_special_tokens=True)
@@ -190,6 +227,7 @@ def main(argv=None) -> None:
         """Why does this arm differ from the arm it must equal? First compare gate/branch
         decisions via the traces; if they all agree, re-score the reference prefix at the
         divergence (a full-prefix pass, yet another kernel path) to measure the top-2 race."""
+        use_kernel(cfg)
         cls = classify_decisions(ref_rec.get("trace"), arm_rec.get("trace"), pos, full_cfg(cfg))
         if cls["kind"] != "argmax":
             return {"pos": pos, **cls}
@@ -213,6 +251,7 @@ def main(argv=None) -> None:
     probe_inp = format_mbpp_prompt(tokenizer, *PROBE_TASK, engine.device)
 
     def probe():
+        use_kernel({})
         engine.sync()
         r = engine.generate(probe_inp, max_new_tokens=96, enable_gear2=False, enable_gear3=False)
         return {"tokens": r["tokens"], "elapsed": r["elapsed"], "tok_s": r["tokens"] / r["elapsed"]}
@@ -241,6 +280,9 @@ def main(argv=None) -> None:
         runlog=log, reps=args.reps, seed=args.seed, baseline=args.baseline, equivalences=equivalences,
         diagnose_fn=diagnose, probe_fn=probe, probe_every=args.probe_every,
         on_problem=show, after_problem=after,
+        before_problem=None if not args.cooldown else protocol.ThermalGate(
+            probe, threshold=args.cooldown_threshold, every=args.cooldown_every,
+            wait_s=args.cooldown_wait, max_wait_s=args.cooldown_max),
     )
     print(f"\nDone. Summarize with:\n  uv run python report.py {args.out}")
 
