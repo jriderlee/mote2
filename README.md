@@ -8,7 +8,7 @@ token-identical output on 168/170 problems — the other 2 are FP16 argmax ties
 (top-2 logit gap < 0.25). Every accepted token is verified by the full model,
 so Gear 2 does not change what the model would have generated.
 
-## How it works
+## How 
 
 - **Gear 1** — a plain greedy step.
 - **Gear 2** — a small trained MTP head drafts up to 4 tokens; one forward pass
