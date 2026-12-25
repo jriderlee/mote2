@@ -268,7 +268,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     ap.add_argument("--near-tie", type=float, default=0.25,
                     help="top-2 logit gap below which a lossless divergence counts as an FP16 tie")
     ap.add_argument("--drift-tol", type=float, default=0.03)
-    ap.add_argument("--reference", default=None, help="older results JSON to reproduce (e.g. results_1_5b_mote_v2_mbpp.json)")
+    ap.add_argument("--reference", default=None, help="older results JSON to reproduce (e.g. research/results/results_1_5b_mote_v2_mbpp.json)")
     ap.add_argument("--reference-arm", default="Greedy")
     ap.add_argument("--reference-run", default=None,
                     help="earlier run log; arms with the same name must have identical token IDs (G1-1)")

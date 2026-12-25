@@ -25,7 +25,7 @@ import torch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from lw_llm_lab.mote.core import TokenConditionedMTP, build_freq_shortlist  # noqa: E402
+from mote.core import TokenConditionedMTP, build_freq_shortlist  # noqa: E402
 
 HF_MODEL_ID = "Qwen/Qwen2.5-1.5B-Instruct"
 MLX_MODEL_ID = "mlx-community/Qwen2.5-1.5B-Instruct-4bit"
@@ -33,7 +33,7 @@ MLX_MODEL_ID = "mlx-community/Qwen2.5-1.5B-Instruct-4bit"
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--ckpt", default=str(ROOT / "mtp_v2_onpolicy_qwen1_5b.pt"))
+    ap.add_argument("--ckpt", default=str(ROOT / "checkpoints/mtp_v2_onpolicy_qwen1_5b.pt"))
     ap.add_argument("--out", default=str(ROOT / "mote-mlx/src/mote_mlx/mote_drafter_mlx.safetensors"))
     ap.add_argument("--mlx-model", default=MLX_MODEL_ID)
     ap.add_argument("--shortlist-tokens", type=int, default=12_288)
@@ -69,7 +69,7 @@ def parity(path: str, ckpt: dict, hidden: int, hf_tok, mlx_model: str) -> None:
     import mlx.core as mx
     from mlx_lm import load
 
-    from lw_llm_lab.mote.mote_mlx import MLXDrafter, load_drafter
+    from mote.mlx_backend import MLXDrafter, load_drafter
 
     model, mtok = load(mlx_model)
     # Same tokenizer on both sides (the shortlist was built with the HF one)

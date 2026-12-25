@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Stage 2a: profile one decode forward pass of Qwen2.5-1.5B at k = 1, 2, 4, 8 new tokens.
 
-  uv run python profile_forward.py --out runs/s2a_profile.json
-  uv run python profile_forward.py --kernel mvgemv --out runs/s2c_profile.json
+  uv run python scripts/profile_forward.py --out runs/s2a_profile.json
+  uv run python scripts/profile_forward.py --kernel mvgemv --out runs/s2c_profile.json
 
 Runs the whole profile --repeat times (default 2) and reports whether the k-pass medians
 agree within 3% between repeats (the goalpost: the measurement itself must be stable).
@@ -18,7 +18,7 @@ import sys
 import time
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 
@@ -32,7 +32,7 @@ def sh(cmd):
 def check_kernel(mv, model, device):
     """Abort before measuring anything if the kernel is wrong on any of the model's shapes."""
     import torch.nn as nn
-    from lw_llm_lab.mote import mvgemv
+    from mote import mvgemv
     shapes, bias_shapes = set(), set()
     for m in model.modules():
         if isinstance(m, nn.Linear):
@@ -68,7 +68,7 @@ def main(argv=None):
     import transformers
     from transformers import AutoModelForCausalLM
 
-    from lw_llm_lab.profiling import format_profile, run_profile
+    from mote.profiling import format_profile, run_profile
 
     device = "mps" if torch.backends.mps.is_available() else "cpu"
     print(f"Loading {args.model} on {device} (fp16)...")
@@ -78,7 +78,7 @@ def main(argv=None):
     linear = F.linear
     kernel_check = None
     if args.kernel == "mvgemv":
-        from lw_llm_lab.mote import mvgemv
+        from mote import mvgemv
         mv = mvgemv.MVGemv("metal")
         kernel_check = check_kernel(mv, model, device)
         mvgemv.patch_linears(model, mv)

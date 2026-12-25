@@ -2,8 +2,8 @@
 """MBPP harness for Mote on 4-bit MLX (same protocol and run-log format as run_harness.py,
 so report.py summarizes it). Tune Pool only: the Test Pool is refused.
 
-  uv run --group mlx python run_harness_mlx.py --limit 40 --reps 2 --out runs/s3_mlx_tune40.jsonl
-  uv run python report.py runs/s3_mlx_tune40.jsonl
+  uv run --group mlx python scripts/run_harness_mlx.py --limit 40 --reps 2 --out runs/s3_mlx_tune40.jsonl
+  uv run python scripts/report.py runs/s3_mlx_tune40.jsonl
 
 Arms
   Greedy         this engine's Gear-1-only loop (one host sync per token)
@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import inspect
 import platform
 import resource
 import subprocess
@@ -22,11 +23,11 @@ import sys
 import time
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from lw_llm_lab.evalkit import mbpp, protocol  # noqa: E402
-from lw_llm_lab.evalkit.runlog import RunLog  # noqa: E402
+from mote.evalkit import mbpp, protocol  # noqa: E402
+from mote.evalkit.runlog import RunLog  # noqa: E402
 
 ARM_REGISTRY: dict[str, dict] = {
     "Greedy":       dict(engine="mote", enable_gear2=False),
@@ -62,7 +63,7 @@ def main(argv=None) -> None:
     args = ap.parse_args(argv)
 
     import mlx.core as mx
-    from lw_llm_lab.mote import mote_mlx
+    from mote import mlx_backend as mote_mlx
 
     names = [s.strip() for s in args.arms.split(",") if s.strip()]
     arms = {n: dict(ARM_REGISTRY[n]) for n in names}
@@ -73,7 +74,7 @@ def main(argv=None) -> None:
     eos = engine.eos_id
 
     problems = mbpp.load_problems(args.pool, args.limit)
-    engine_sha = hashlib.sha256(Path(mote_mlx.__file__).read_bytes()).hexdigest()[:16]
+    engine_sha = hashlib.sha256(Path(inspect.getfile(mote_mlx.MoteMLXEngine)).read_bytes()).hexdigest()[:16]
     config = {
         "harness_version": 2, "backend": "mlx", "pool": args.pool, "limit": args.limit,
         "task_ids": [int(p["task_id"]) for p in problems], "arms": arms, "baseline": "Greedy",
@@ -168,7 +169,7 @@ def main(argv=None) -> None:
     log.append({"type": "memory", "mlx_peak_bytes": int(mx.get_peak_memory()), "max_rss_bytes": int(rss),
                 "t_wall": time.time()})
     print(f"Peak MLX memory {mx.get_peak_memory() / 1e9:.2f} GB | max RSS {rss / 1e9:.2f} GB")
-    print(f"\nDone. Summarize with:\n  uv run python report.py {args.out}")
+    print(f"\nDone. Summarize with:\n  uv run python scripts/report.py {args.out}")
 
 
 if __name__ == "__main__":

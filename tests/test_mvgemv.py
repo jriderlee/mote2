@@ -8,8 +8,8 @@ pytest.importorskip("transformers")
 import torch.nn.functional as F  # noqa: E402
 from tiny_model import PROMPTS, OracleDrafter, make_model, naive_decode  # noqa: E402
 
-from lw_llm_lab.mote import mvgemv  # noqa: E402
-from lw_llm_lab.mote.engine import MoteEngine  # noqa: E402
+from mote import mvgemv  # noqa: E402
+from mote.engine import MoteEngine  # noqa: E402
 
 
 def test_kernel_source_defines_k1_to_k8():

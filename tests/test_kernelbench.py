@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from lw_llm_lab import kernelbench as kb
+from mote import kernelbench as kb
 
 
 def test_n_copies():

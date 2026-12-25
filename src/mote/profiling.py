@@ -25,7 +25,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from .mote.core import truncate_kv_cache
+from .core import truncate_kv_cache
 
 _CATS = [
     (re.compile(r"\.(q_proj|k_proj|v_proj)$"), "qkv_proj"),

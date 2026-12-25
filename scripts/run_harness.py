@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Evaluation harness: runs MBPP through the Mote engine (src/lw_llm_lab/mote)
+"""Evaluation harness: runs MBPP through the Mote engine (src/mote)
 with a trustworthy protocol (seeded arm order, timing reps, thermal probes,
 saved token IDs + gate traces, divergence diagnosis). Summarize with report.py.
 
@@ -8,8 +8,8 @@ exactly milestone8's behavior; *_Fixed arms run with the Stage 1 fix.
 
 Examples
   # Stage 1 goalpost run (fidelity vs Stage 0 + fixed-Unified equivalence)
-  uv run python run_harness.py --pool tune --reps 1 --arms stage1 --out runs/s1_tune170.jsonl
-  uv run python report.py runs/s1_tune170.jsonl --reference-run runs/s0_tune170.jsonl
+  uv run python scripts/run_harness.py --pool tune --reps 1 --arms stage1 --out runs/s1_tune170.jsonl
+  uv run python scripts/report.py runs/s1_tune170.jsonl --reference-run runs/s0_tune170.jsonl
 """
 from __future__ import annotations
 
@@ -21,13 +21,13 @@ import sys
 import time
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from lw_llm_lab.evalkit import mbpp, protocol  # noqa: E402
-from lw_llm_lab.evalkit.runlog import RunLog  # noqa: E402
+from mote.evalkit import mbpp, protocol  # noqa: E402
+from mote.evalkit.runlog import RunLog  # noqa: E402
 
-ENGINE_FILES = [ROOT / "src/lw_llm_lab/mote" / f for f in ("core.py", "engine.py", "load.py", "mvgemv.py", "tree.py")]
+ENGINE_FILES = [ROOT / "src/mote" / f for f in ("core.py", "engine.py", "load.py", "mvgemv.py", "tree.py")]
 
 # Arm configs are passed straight to MoteEngine.generate(**cfg).
 _OLD = dict(gear3_aware_acceptance=False)    # milestone8 gating (the bug)
@@ -51,7 +51,7 @@ ARM_REGISTRY: dict[str, dict] = {
     "MoteV2_G2_D4_Torch":      dict(enable_gear2=True, enable_gear3=False, num_drafts=4, h_low=0.8, kernel="torch"),
 }
 PRESETS = {
-    "stage0": "Greedy,MoteV2_G2_D4,MoteV2_Unified_D4",   # same three arms as results_1_5b_mote_v2_mbpp.json
+    "stage0": "Greedy,MoteV2_G2_D4,MoteV2_Unified_D4",   # same three arms as research/results/results_1_5b_mote_v2_mbpp.json
     "stage1": "Greedy,MoteV2_G2_D4,MoteV2_Unified_D4,MoteV2_G3_Only,MoteV2_Unified_D4_Fixed,MoteV2_Unified_D3_Fixed",
     "stage2d": "Greedy,MoteV2_G2_D4,MoteV2_G2_Tree_Chain4,MoteV2_G2_Tree_Chain7,MoteV2_G2_Tree_W2D4,MoteV2_G2_Tree_W3D3",
     # run with --kernel mvgemv: arms without a kernel key use the custom kernel
@@ -159,15 +159,15 @@ def main(argv=None) -> None:
     import torch
     import torch.nn.functional as F
     import transformers
-    from lw_llm_lab.evalkit.divergence import classify_decisions
-    from lw_llm_lab.mote.load import MODEL_ID, MTP_CKPT_PATH, format_mbpp_prompt, load_mote
+    from mote.evalkit.divergence import classify_decisions
+    from mote.load import MODEL_ID, MTP_CKPT_PATH, format_mbpp_prompt, load_mote
 
     engine, tokenizer = load_mote(MODEL_ID, str(ROOT / MTP_CKPT_PATH))
     kernel_check = None
     mv = None
     if args.kernel == "mvgemv":
-        from lw_llm_lab.mote import mvgemv
-        sys.path.insert(0, str(ROOT))
+        from mote import mvgemv
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
         from profile_forward import check_kernel
         mv = mvgemv.MVGemv(args.kernel_backend, min_k=args.kernel_min_k)
         kernel_check = check_kernel(mv, engine.model, engine.device)
@@ -284,7 +284,7 @@ def main(argv=None) -> None:
             probe, threshold=args.cooldown_threshold, every=args.cooldown_every,
             wait_s=args.cooldown_wait, max_wait_s=args.cooldown_max),
     )
-    print(f"\nDone. Summarize with:\n  uv run python report.py {args.out}")
+    print(f"\nDone. Summarize with:\n  uv run python scripts/report.py {args.out}")
 
 
 if __name__ == "__main__":

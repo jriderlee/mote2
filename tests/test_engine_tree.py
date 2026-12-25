@@ -8,9 +8,9 @@ from tiny_model import (  # noqa: E402
     PROMPTS, OracleDrafter, RandomTreeDrafter, TreeOracle, make_model, naive_decode,
 )
 
-from lw_llm_lab.mote.core import TokenConditionedMTP, compact_kv_cache  # noqa: E402
-from lw_llm_lab.mote.engine import DraftContext, MoteEngine, MTPDrafter  # noqa: E402
-from lw_llm_lab.mote.tree import PRESETS, TreeSpec, chain  # noqa: E402
+from mote.core import TokenConditionedMTP, compact_kv_cache  # noqa: E402
+from mote.engine import DraftContext, MoteEngine, MTPDrafter  # noqa: E402
+from mote.tree import PRESETS, TreeSpec, chain  # noqa: E402
 
 MAX_NEW = 40
 G2 = dict(enable_gear2=True, enable_gear3=False, h_low=1e9)

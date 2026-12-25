@@ -4,9 +4,9 @@ from pathlib import Path
 import pytest
 
 from fakes import FakeEngine, check_pass
-from lw_llm_lab.evalkit import protocol
-from lw_llm_lab.evalkit.report import format_report, load_reference, summarize
-from lw_llm_lab.evalkit.runlog import RunLog
+from mote.evalkit import protocol
+from mote.evalkit.report import format_report, load_reference, summarize
+from mote.evalkit.runlog import RunLog
 
 ARMS = {
     "Greedy": {"max_new_tokens": 8, "passes": (1, 2, 3)},
@@ -98,7 +98,7 @@ def test_reference_reproduction(tmp_path):
 
 
 def test_load_reference_reads_real_milestone_file():
-    ref = load_reference(Path(__file__).resolve().parents[1] / "results_1_5b_mote_v2_mbpp.json", "Greedy")
+    ref = load_reference(Path(__file__).resolve().parents[1] / "research/results/results_1_5b_mote_v2_mbpp.json", "Greedy")
     assert len(ref) == 50
     assert sum(r["pass"] for r in ref.values()) == 29
 

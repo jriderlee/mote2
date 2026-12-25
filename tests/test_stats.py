@@ -1,6 +1,6 @@
 import pytest
 
-from lw_llm_lab.evalkit.stats import (
+from mote.evalkit.stats import (
     bootstrap_speedup_ci,
     first_divergence,
     mcnemar_exact,

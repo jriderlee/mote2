@@ -1,9 +1,18 @@
 [project]
-name = "lw-llm-lab"
-version = "0.1.0"
-description = "Entropy-gated speculative decoding for fast LLM inference on Apple Silicon"
+name = "mote-research"
+version = "0.2.0"
+description = "Entropy-gated speculative decoding on Apple Silicon: research engine, Metal kernel and evaluation harness"
 readme = "README.md"
 requires-python = ">=3.12"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "Joonho Rider-Lee" }]
+keywords = ["llm", "speculative-decoding", "apple-silicon", "metal", "mps", "qwen"]
+classifiers = [
+    "Private :: Do Not Upload",        # research code; the installable package is mote-mlx/
+    "Operating System :: MacOS",
+    "Programming Language :: Python :: 3.12",
+]
 dependencies = [
     "accelerate>=1.16.0",
     "datasets>=5.2.0",
@@ -12,12 +21,16 @@ dependencies = [
     "transformers>=5.26.0",
 ]
 
-[project.scripts]
-lw-llm-lab = "lw_llm_lab:main"
+[project.urls]
+Repository = "https://github.com/jriderlee/mote2"
+Issues = "https://github.com/jriderlee/mote2/issues"
 
 [build-system]
 requires = ["uv_build>=0.13.13,<0.14.0"]
 build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "mote"
 
 [dependency-groups]
 dev = [
@@ -37,3 +50,8 @@ members = [
 
 [tool.uv.sources]
 mote-mlx = { workspace = true, editable = true }
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+markers = ["network: needs the Hugging Face Hub (MBPP download)"]

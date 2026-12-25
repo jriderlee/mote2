@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = ">=3.12"
 resolution-markers = [
     "python_full_version >= '3.14' and sys_platform == 'win32'",
@@ -12,8 +12,8 @@ resolution-markers = [
 
 [manifest]
 members = [
-    "lw-llm-lab",
     "mote-mlx",
+    "mote-research",
 ]
 
 [[package]]
@@ -394,47 +394,6 @@ wheels = [
 ]
 
 [[package]]
-name = "lw-llm-lab"
-version = "0.1.0"
-source = { editable = "." }
-dependencies = [
-    { name = "accelerate" },
-    { name = "datasets" },
-    { name = "numpy" },
-    { name = "torch" },
-    { name = "transformers" },
-]
-
-[package.dev-dependencies]
-dev = [
-    { name = "pytest" },
-]
-mlx = [
-    { name = "mlx" },
-    { name = "mlx-lm" },
-    { name = "mote-mlx" },
-    { name = "safetensors" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "accelerate", specifier = ">=1.16.0" },
-    { name = "datasets", specifier = ">=5.2.0" },
-    { name = "numpy", specifier = ">=2.5.5" },
-    { name = "torch", specifier = ">=2.15.0" },
-    { name = "transformers", specifier = ">=5.26.0" },
-]
-
-[package.metadata.requires-dev]
-dev = [{ name = "pytest", specifier = ">=9.2.0" }]
-mlx = [
-    { name = "mlx", specifier = ">=0.32.5" },
-    { name = "mlx-lm", specifier = ">=0.32.2" },
-    { name = "mote-mlx", editable = "mote-mlx" },
-    { name = "safetensors", specifier = ">=0.8.0" },
-]
-
-[[package]]
 name = "markdown-it-py"
 version = "4.3.0"
 source = { registry = "https://pypi.org/simple" }
@@ -682,6 +641,47 @@ requires-dist = [
     { name = "mlx-lm", specifier = ">=0.32.2" },
     { name = "rich", specifier = ">=14.0" },
     { name = "tqdm", specifier = ">=4.66" },
+]
+
+[[package]]
+name = "mote-research"
+version = "0.2.0"
+source = { editable = "." }
+dependencies = [
+    { name = "accelerate" },
+    { name = "datasets" },
+    { name = "numpy" },
+    { name = "torch" },
+    { name = "transformers" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "pytest" },
+]
+mlx = [
+    { name = "mlx" },
+    { name = "mlx-lm" },
+    { name = "mote-mlx" },
+    { name = "safetensors" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "accelerate", specifier = ">=1.16.0" },
+    { name = "datasets", specifier = ">=5.2.0" },
+    { name = "numpy", specifier = ">=2.5.5" },
+    { name = "torch", specifier = ">=2.15.0" },
+    { name = "transformers", specifier = ">=5.26.0" },
+]
+
+[package.metadata.requires-dev]
+dev = [{ name = "pytest", specifier = ">=9.2.0" }]
+mlx = [
+    { name = "mlx", specifier = ">=0.32.5" },
+    { name = "mlx-lm", specifier = ">=0.32.2" },
+    { name = "mote-mlx", editable = "mote-mlx" },
+    { name = "safetensors", specifier = ">=0.8.0" },
 ]
 
 [[package]]
