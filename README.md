@@ -1,17 +1,15 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/figures/header-dark.svg">
-  <img src="docs/figures/header-light.svg" width="880" alt="The word mote in dots, beside 38 rows of small dots. Each row is one benchmark answer and each dot one token. The amber dots came from accepted drafts.">
+  <img src="docs/figures/header-light.svg" width="880" alt="Mote. The name is drawn in dots beside 38 rows of small dots. Each row is one benchmark answer and each dot one token. The amber dots came from accepted drafts.">
 </picture>
 
-<sub>Each row is one benchmark answer and each dot is one token. Amber tokens were guessed by a small drafter and confirmed by the model, several at a time. Over the full run that was 47% of all tokens.</sub>
-
-# Mote
+*Each row is one benchmark answer and each dot is one token. Amber tokens were guessed by a small drafter and confirmed by the model, several at a time. Over the full run that was 47% of all tokens.*
 
 [![Tests](https://github.com/jriderlee/mote2/actions/workflows/tests.yml/badge.svg)](https://github.com/jriderlee/mote2/actions/workflows/tests.yml)
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache_2.0-b86e00)](LICENSE)
 ![Platform: Apple Silicon](https://img.shields.io/badge/platform-Apple_Silicon-59636e)
 
-Mote runs a 1.5B coding model on a Mac and makes it write about 1.2× faster without changing the answer. A 28 MB drafter guesses the next few tokens whenever the model is confident, and the model checks all the guesses in one pass. A token is only printed if the model would have picked it anyway.
+Mote runs a small language model, Qwen2.5-1.5B-Instruct, on a Mac and makes it write Python about 1.2× faster without changing the answer. A 28 MB drafter guesses the next few tokens whenever the model is confident, and the model checks all the guesses in one pass. A token is only printed if the model would have picked it anyway.
 
 This repository holds the `mote` command, the research engine it grew out of, a Metal kernel that makes checking several tokens cost about the same as checking one, and the raw log of every run quoted below.
 
@@ -27,7 +25,7 @@ mote --compare "merge two sorted lists"     # greedy, then Mote, and checks the 
 mote chat                                   # multi-turn, keeps the KV cache between turns
 ```
 
-The first run downloads the 4-bit base model, Qwen2.5-1.5B-Instruct, about 0.9 GB. More options are in [`mote-mlx/`](mote-mlx/README.md).
+The first run downloads the 4-bit base model, about 0.9 GB. More options are in [`mote-mlx/`](mote-mlx/README.md).
 
 ## How it works
 
@@ -40,7 +38,7 @@ After every step Mote computes the entropy $H$ of the model's next-token distrib
   <img src="docs/figures/burst-light.svg" width="880" alt="One burst. After the token for, the drafter guesses c, in, s and a closing bracket. The model agrees with the first three and picks if in place of the bracket. The text grows by four tokens in one pass.">
 </picture>
 
-<sub>A real burst from the prompt above, on the way to <code>''.join(c for c in s if c.isalnum())</code>. The rejected guess is dropped, and the model's own choice, <code>if</code>, starts the next step at no extra cost.</sub>
+*A real burst from the prompt above, on the way to `''.join(c for c in s if c.isalnum())`. The rejected guess is dropped, and the model's own choice, `if`, starts the next step at no extra cost.*
 
 Drafts land best where code is predictable. In the benchmark, 74% of line breaks and indents came from drafts, along with 61% of Python keywords and 34% of names and other words. Below is one of those answers, with the drafted tokens shaded.
 
@@ -49,7 +47,7 @@ Drafts land best where code is predictable. In the benchmark, 74% of line breaks
   <img src="docs/figures/tokens-light.svg" width="880" alt="A generated Python function that returns the n most expensive items. Shaded tokens came from accepted drafts. They are mostly indentation, line endings, keywords and punctuation.">
 </picture>
 
-<sub>27 of these 59 tokens came from drafts (MBPP task 585).</sub>
+*27 of these 59 tokens came from drafts (MBPP task 585).*
 
 ## Results
 

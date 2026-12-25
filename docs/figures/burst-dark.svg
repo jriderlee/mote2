@@ -34,5 +34,5 @@
 <rect x="346.55" y="164.75" width="33.8" height="38.5" rx="4" fill="#5c4213" stroke="#cf8d22" stroke-width="1.5" />
 <text x="358.8" y="189.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" font-size="15.5" font-weight="400" fill="#e6edf3">s</text>
 <text x="399.1" y="189" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="15.5" font-weight="400" text-anchor="start" fill="#9198a1">4 tokens from one pass of the model</text>
-<text x="455.7" y="113" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="15.5" font-weight="400" text-anchor="start" fill="#9198a1">its own choice starts the next step</text>
+<text x="455.7" y="113" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="15.5" font-weight="400" text-anchor="start" fill="#9198a1">the model&#x27;s own choice starts the next step</text>
 </svg>

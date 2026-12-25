@@ -158,7 +158,7 @@ def fig_burst(t: dict) -> str:
     end = xs[n] + widths[n] + 18
     b.append(text(end, y3 + 25, f"{n + 1} tokens from one pass of the model", t["soft"], 15.5))
     if n < len(drafts):
-        b.append(text(xs[n + 1] + widths[n + 1] + 18, y2 + 25, "its own choice starts the next step", t["soft"], 15.5))
+        b.append(text(xs[n + 1] + widths[n + 1] + 18, y2 + 25, "the model's own choice starts the next step", t["soft"], 15.5))
     title = (f"One burst: the drafter guesses {len(drafts)} tokens after {show(d['t0'])!r}, the model checks them in one pass, "
              f"agrees with the first {n}, and the text grows by {n + 1} tokens.")
     return svg(y3 + ch + 8, title, b)

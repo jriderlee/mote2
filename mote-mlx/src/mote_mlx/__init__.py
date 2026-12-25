@@ -1,4 +1,4 @@
-"""Mote: lossless speculative decoding for a 4-bit Qwen2.5 coder on Apple Silicon (MLX)."""
+"""Mote: lossless speculative decoding for a 4-bit Qwen2.5-1.5B on Apple Silicon (MLX)."""
 import platform
 import sys
 

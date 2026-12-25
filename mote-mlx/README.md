@@ -1,6 +1,6 @@
 # mote
 
-Lossless speculative decoding for a local coding model on Apple Silicon.
+Lossless speculative decoding for a small local model on Apple Silicon.
 
 `mote` runs Qwen2.5-1.5B-Instruct in 4-bit [MLX](https://github.com/ml-explore/mlx) with a small trained
 drafter head (28 MB) on top. When the model is confident, the drafter guesses the next 4 tokens and the
