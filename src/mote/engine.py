@@ -118,8 +118,11 @@ class MoteEngine:
         return self._tree_cache[spec]
 
     def sync(self) -> None:
-        if str(self.device) == "mps":
+        kind = torch.device(self.device).type
+        if kind == "mps":
             torch.mps.synchronize()
+        elif kind == "cuda":
+            torch.cuda.synchronize()
 
     def generate(
         self,

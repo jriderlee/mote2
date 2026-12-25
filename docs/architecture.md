@@ -43,6 +43,18 @@ $E$ is the base model's output matrix restricted to a shortlist $S$ of 12,288 to
 
 Drafting four tokens takes about 3.7 ms in PyTorch and 1.6 ms in MLX.
 
+### Training
+
+[`train_drafter.py`](../scripts/train_drafter.py) trains the block in two phases on one 16 GB GPU, with the base model frozen.
+
+First the base model answers 1,280 instructions from a public Python dataset, greedily. Training on the model's own answers matters because drafts are judged against what this model would write, not against good Python. Every prompt ends by asking for code and nothing else, which is also how the benchmark asks. That choice is why the drafter is weak on prose.
+
+Then the block learns to continue those answers. From $h_t$ and the token at $t + 1$ it predicts the token at $t + 2$, and it feeds its own state forward to predict the next two. The three cross-entropy losses are weighted 1, 0.8 and 0.64. Optimization is AdamW for three epochs, with a cosine schedule from $5 \times 10^{-4}$ and an effective batch of 16.
+
+Two details to know when reading the results. The block was trained to chain three drafts and is run with four, so the fourth is an extrapolation. And 38 of the 1,280 prompts were longer than the 128-token limit and lost their ending.
+
+No MBPP task appears in the training prompts word for word. Three of the 257 test problems are close to one, such as finding the larger of two numbers. Overlap could only affect speed, because the base model alone decides the output.
+
 ## Checking and rollback
 
 The engine runs $[t_0, d_1, \dots, d_4]$ through the base model in one pass. Row $i$ of the result holds the model's own choice after $d_i$. Drafts are accepted from the left while they match that choice, and everything after the first mismatch is discarded, because it was scored on a prefix the model wouldn't have written.

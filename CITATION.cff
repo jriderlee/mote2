@@ -8,7 +8,7 @@ authors:
 version: 0.2.0
 date-released: "2026-12-25"
 license: Apache-2.0
-repository-code: https://github.com/jriderlee/mote2
+repository-code: https://github.com/jriderlee/mote
 keywords:
   - speculative decoding
   - language models

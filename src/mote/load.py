@@ -15,7 +15,7 @@ MTP_CKPT_PATH = "checkpoints/mtp_v2_onpolicy_qwen1_5b.pt"
 
 def load_mote(model_id: str = MODEL_ID, mtp_ckpt: str = MTP_CKPT_PATH, shortlist_tokens: int = 12_288,
               device: Optional[str] = None, dtype: torch.dtype = torch.float16) -> tuple[MoteEngine, Any]:
-    device = device or ("mps" if torch.backends.mps.is_available() else "cpu")
+    device = device or ("mps" if torch.backends.mps.is_available() else "cuda" if torch.cuda.is_available() else "cpu")
     print(f"Loading {model_id} onto {device}...")
     tokenizer = AutoTokenizer.from_pretrained(model_id)
     model: Any = AutoModelForCausalLM.from_pretrained(model_id)

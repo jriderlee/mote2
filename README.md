@@ -5,11 +5,11 @@
 
 *Each row is one benchmark answer and each dot is one token. Amber tokens were guessed by a small drafter and confirmed by the model, several at a time. Over the full run that was 47% of all tokens.*
 
-[![Tests](https://github.com/jriderlee/mote2/actions/workflows/tests.yml/badge.svg)](https://github.com/jriderlee/mote2/actions/workflows/tests.yml)
+[![Tests](https://github.com/jriderlee/mote/actions/workflows/tests.yml/badge.svg)](https://github.com/jriderlee/mote/actions/workflows/tests.yml)
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache_2.0-b86e00)](LICENSE)
 ![Platform: Apple Silicon](https://img.shields.io/badge/platform-Apple_Silicon-59636e)
 
-Mote runs a small language model, Qwen2.5-1.5B-Instruct, on a Mac and makes it write Python about 1.2× faster without changing the answer. A 28 MB drafter guesses the next few tokens whenever the model is confident, and the model checks all the guesses in one pass. A token is only printed if the model would have picked it anyway.
+Mote makes a small language model, Qwen2.5-1.5B-Instruct, write Python about 1.2× faster on a Mac without changing the answer. A 28 MB drafter guesses the next few tokens whenever the model is confident, and the model checks all the guesses in one pass. A token is only printed if the model would have picked it anyway.
 
 This repository holds the `mote` command, the research engine it grew out of, a Metal kernel that makes checking several tokens cost about the same as checking one, and the raw log of every run quoted below.
 
@@ -18,12 +18,14 @@ This repository holds the `mote` command, the research engine it grew out of, a 
 You need an Apple Silicon Mac and [uv](https://docs.astral.sh/uv/).
 
 ```sh
-uv tool install "git+https://github.com/jriderlee/mote2#subdirectory=mote-mlx"
+uv tool install "git+https://github.com/jriderlee/mote#subdirectory=mote-mlx"
 
 mote "write a python function that checks if a string is a palindrome"
-mote --compare "merge two sorted lists"     # greedy, then Mote, and checks the tokens match
-mote chat                                   # multi-turn, keeps the KV cache between turns
+mote --compare "Write a Python LRU cache class with get and put methods. Return only the code."
+mote chat
 ```
+
+`--compare` runs greedy decoding, then Mote, and checks that the tokens match. `chat` keeps the KV cache between turns. Ask for code only if you want to see the speedup; [explanations don't get one](#where-the-speedup-goes-away).
 
 The first run downloads the 4-bit base model, about 0.9 GB. More options are in [`mote-mlx/`](mote-mlx/README.md).
 
@@ -64,7 +66,19 @@ Drafts land best where code is predictable. In the benchmark, 74% of line breaks
 
 The three answers that differ all split at a tie. The model's top two choices were within 0.04 logits of each other, and scoring five tokens at once rounds differently from scoring one.
 
-These numbers come from one Apple M5 with 24 GB of memory, on the MBPP problems the settings were tuned on. The full held-out set has not been run yet; [the command is here](docs/reproducing.md#held-out-run). Speedup also depends on the prompt. Across the 170 problems in the 1.58× run it ranged from 1.14× to 2.78×.
+These numbers come from one Apple M5 with 24 GB of memory, on the MBPP problems the settings were tuned on. The full held-out set has not been run yet; [the commands are here](docs/reproducing.md#held-out-run). Across the 170 problems in the 1.58× run the speedup ranged from 1.14× to 2.78×.
+
+### Where the speedup goes away
+
+Every benchmark prompt says to return only code, and so did every prompt the drafter was trained on. It is bad at guessing English. On the M5 a burst has to get about 0.42 drafts accepted to pay for itself. In a check on eleven prompts, code-only answers got between 0.9 and 2.1, and explanations in plain prose got 0.2 to 0.4.
+
+| What the model writes | Accepted per burst | Estimated speed against greedy |
+| --- | ---: | ---: |
+| Code only | 0.9 to 2.1 | 1.3× to 2.0× |
+| Code with an explanation, the model's default style | 0.5 to 0.6 | 1.0× to 1.1× |
+| Prose only | 0.2 to 0.4 | 0.9× to 1.0× |
+
+The [estimates](docs/benchmarks.md#prompt-style) combine the measured acceptance with step times fitted to the M5 benchmark.
 
 ## The kernel
 
@@ -83,10 +97,16 @@ Mote started out with a third gear. At uncertain positions ($H > 1.2$ and a top-
 
 Draft trees, which hedge by checking alternative guesses in the same pass, accepted slightly more tokens per pass (2.23 against 2.06) and were slower overall, at about 1.4×. The full tables are in [Benchmarks](docs/benchmarks.md).
 
+## Related work
+
+The parts are known; this project puts them together for one small model on Apple hardware and measures what each one is worth there.
+
+Checking several guesses in one pass is [speculative decoding](https://arxiv.org/abs/2211.17192). Drafting from the base model's own hidden state follows [EAGLE](https://arxiv.org/abs/2401.15077) and the multi-token prediction head in [DeepSeek-V3](https://arxiv.org/abs/2412.19437). The short drafting vocabulary is the idea in [FR-Spec](https://arxiv.org/abs/2502.14856). [AdaEDL](https://arxiv.org/abs/2410.18351) and [SVIP](https://arxiv.org/abs/2411.18462) also use entropy to decide how much to draft. They look at the drafter's entropy while it drafts, and Mote looks at the base model's entropy before drafting starts.
+
 ## Run the research code
 
 ```sh
-git clone https://github.com/jriderlee/mote2 && cd mote2
+git clone https://github.com/jriderlee/mote && cd mote
 uv sync
 uv run pytest                                                  # tiny model on the CPU, about a minute
 uv run python scripts/report.py runs/s2c_tune170.jsonl         # recompute the 1.58× row from its log
@@ -99,7 +119,8 @@ uv run python scripts/report.py runs/s2c_tune170.jsonl         # recompute the 1
 | [`mote-mlx/`](mote-mlx/) | The installable `mote` command: 4-bit MLX engine, chat, bundled drafter |
 | [`src/mote/`](src/mote/) | Research engine on PyTorch: gears, drafter, Metal kernel, draft trees |
 | [`src/mote/evalkit/`](src/mote/evalkit/) | Evaluation: shuffled arm order, thermal probes, bootstrap intervals, divergence checks |
-| [`scripts/`](scripts/) | Benchmark runners, report, profiler, figure generator |
+| [`scripts/`](scripts/) | Drafter training, benchmark runners, report, profiler, figure generator |
+| [`notebooks/`](notebooks/) | The held-out accuracy run, for Kaggle |
 | [`runs/`](runs/) | Raw logs: every token ID, timing and gate decision |
 | [`research/`](research/) | The first nine prototypes and their results, kept as they were |
 | [`docs/`](docs/) | [Architecture](docs/architecture.md), [benchmarks](docs/benchmarks.md), [reproducing](docs/reproducing.md) |
@@ -108,8 +129,8 @@ uv run python scripts/report.py runs/s2c_tune170.jsonl         # recompute the 1
 
 - It works with one base model, Qwen2.5-1.5B-Instruct. The drafter reads that model's hidden states and can't be moved to another.
 - It decodes greedily. There is no temperature or sampling.
-- The drafter can only propose tokens from a shortlist built from Python code. Other languages and plain prose will speed up less.
-- The drafter's training code is not in the repository, only its weights.
+- The drafter was trained on code-only Python answers. It helps little when the model explains itself, and can make plain prose up to a tenth slower than greedy.
+- It has not been compared with other drafting methods on this hardware, such as mlx-lm's own speculative decoding with a small draft model. The harness has [arms for that](docs/reproducing.md#against-a-draft-model).
 
 ## License and citation
 

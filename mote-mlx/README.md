@@ -7,7 +7,7 @@ drafter head (28 MB) on top. When the model is confident, the drafter guesses th
 model checks all of them in one pass. A token is printed only if it is the model's own top choice, so the
 output matches plain greedy decoding up to rounding ties.
 
-This is the installable part of [Mote](https://github.com/jriderlee/mote2). The research engine, the
+This is the installable part of [Mote](https://github.com/jriderlee/mote). The research engine, the
 benchmarks and their logs are in the main repository.
 
 ```
@@ -20,7 +20,7 @@ Apple Silicon Macs only (MLX). Needs Python 3.11+.
 ## Install
 
 ```bash
-uv tool install "git+https://github.com/jriderlee/mote2#subdirectory=mote-mlx"
+uv tool install "git+https://github.com/jriderlee/mote#subdirectory=mote-mlx"
 uv tool install ./mote-mlx        # from a checkout of the repository
 ```
 
@@ -55,8 +55,10 @@ model's 32,768), the oldest turns are dropped. Ctrl-C stops a reply and leaves t
 - Draft acceptance 24%, 1.97 tokens per verify pass, 1.6 ms per 4-token draft.
 - Peak memory 1.24 GB.
 
-Your numbers depend on the prompt (code with predictable stretches speeds up most) and on power state:
-on battery or in Low Power Mode everything runs much slower.
+Your numbers depend on the prompt. The drafter was trained on answers that are only code, so end a prompt with
+"Return only the code." to see the speedup. Answers that explain themselves roughly break even, and plain prose
+can come out up to a tenth slower than greedy ([details](https://github.com/jriderlee/mote#where-the-speedup-goes-away)).
+On battery or in Low Power Mode everything runs much slower.
 
 ## How it works
 

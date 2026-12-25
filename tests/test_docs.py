@@ -69,6 +69,24 @@ def test_kernel_table_matches_the_profiles():
         assert f"| {label} | {cells} |" in BENCH
 
 
+def test_step_times_and_estimates_match_the_logs():
+    """The 'Prompt style' estimates: refit the step times, recompute every row, and check the quoted table."""
+    np = pytest.importorskip("numpy")
+    A, y = [], []
+    for p in figs.problems("s3_mlx_tune60_quiet"):
+        m, g = p["arms"]["Mote_G2_D4"], p["arms"]["Greedy"]
+        A += [[1, max(m["tokens"] - m["gear2"] - m["accepted"], 0), m["gear2"]], [1, g["tokens"], 0]]
+        y += [1000 * m["elapsed"], 1000 * g["elapsed"]]
+    (fixed, step, burst), *_ = np.linalg.lstsq(np.array(A, float), np.array(y), rcond=None)
+    assert (f"{step:.1f}", f"{burst:.1f}", f"{fixed:.0f}") == ("8.6", "12.2", "34")
+    assert f"{burst / step - 1:.2f}" == "0.42"
+    for r in json.loads((ROOT / "runs/prompt_acceptance.json").read_text())["rows"]:
+        greedy_steps = r["tokens"] - r["bursts"] - r["accepted"]
+        x = (fixed + step * r["tokens"]) / (fixed + step * greedy_steps + burst * r["bursts"])
+        assert abs(x - r["estimated_speedup_vs_own_greedy"]) < 0.02
+        assert f"| {r['accepted'] / r['bursts']:.2f} | {r['estimated_speedup_vs_own_greedy']:.2f}× |" in BENCH
+
+
 def test_answer_figure_is_the_logged_answer():
     d = json.loads((ROOT / "docs/figures/data/answer.json").read_text())
     arm = next(p for p in figs.problems("s2c_tune170") if p["task_id"] == 585)["arms"]["MoteV2_G2_D4"]
@@ -88,10 +106,10 @@ def test_relative_links_resolve(doc):
     body = path.read_text()
     links = re.findall(r"\]\(([^)\s]+)\)", body) + re.findall(r'(?:src|srcset)="([^"]+)"', body)
     for link in links:
-        if link.startswith(("http", "#")):
+        if link.startswith("http"):
             continue
         target, _, anchor = link.partition("#")
-        dest = (path.parent / target).resolve()
+        dest = (path.parent / target).resolve() if target else path
         assert dest.exists(), f"{doc}: {link}"
         if anchor:
             heads = [re.sub(r"[^\w\- ]", "", h).strip().lower().replace(" ", "-")

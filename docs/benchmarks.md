@@ -42,6 +42,26 @@ What gets drafted depends on the kind of token (`scripts/draft_share.py`):
 | Punctuation and operators | 2,328 | 43% |
 | Names and other words | 3,509 | 34% |
 
+## Prompt style
+
+The benchmark prompts all ask for code only. This check measures how drafting holds up on other prompts. Acceptance was measured with the 4-bit weights and the shipped drafter on eleven prompts, up to 320 tokens each. The code-only rows end with the benchmark's closing instruction, or with "Return only the code." where marked. The last column is an estimate from step times fitted to `s3_mlx_tune60_quiet`: 8.6 ms for a greedy step, 12.2 ms for a burst and 34 ms fixed. On that run's own answers the fit is off by 7% on average.
+
+| Prompt | Answer | Accepted per burst | Estimated speedup |
+| --- | --- | ---: | ---: |
+| Merge two sorted lists | Code only | 2.06 | 2.02× |
+| Write a Python function that returns the first n Fibonacci numbers ("Return only the code.") | Code only | 1.97 | 1.94× |
+| Write a Python Stack class with push, pop, peek and is_empty, plus pytest tests for each method | Code only | 1.47 | 1.63× |
+| Write a Python LRU cache class with get and put methods ("Return only the code.") | Code only | 1.15 | 1.48× |
+| Write a Python command line script that reads a CSV file and prints the mean of each numeric column | Code only | 1.13 | 1.39× |
+| Write a Python LRU cache class with get and put methods | Code only | 0.88 | 1.30× |
+| Write a python function that checks if a string is a palindrome | Code only | 0.87 | 1.27× |
+| Write a python function that checks if a string is a palindrome | Code and explanation | 0.57 | 1.10× |
+| Merge two sorted lists | Code and explanation | 0.51 | 1.04× |
+| Explain what this Python code does: `[x*x for x in range(10) if x % 2]` | Prose | 0.41 | 0.99× |
+| Explain how a hash table works | Prose | 0.22 | 0.91× |
+
+A burst breaks even when $1 + a = 12.2 / 8.6$, or $a \approx 0.42$ accepted drafts. Prose falls at or below that and code above it. Within the two answers that mix them, code got 0.9 and 1.1 accepted per burst and prose got 0.2. The data is in [`prompt_acceptance.json`](../runs/prompt_acceptance.json).
+
 ## Gear 3
 
 Stock kernel, 170 problems, from [`s1_tune170`](../runs/s1_tune170.jsonl).

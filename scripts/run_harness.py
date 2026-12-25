@@ -54,6 +54,8 @@ PRESETS = {
     "stage0": "Greedy,MoteV2_G2_D4,MoteV2_Unified_D4",   # same three arms as research/results/results_1_5b_mote_v2_mbpp.json
     "stage1": "Greedy,MoteV2_G2_D4,MoteV2_Unified_D4,MoteV2_G3_Only,MoteV2_Unified_D4_Fixed,MoteV2_Unified_D3_Fixed",
     "stage2d": "Greedy,MoteV2_G2_D4,MoteV2_G2_Tree_Chain4,MoteV2_G2_Tree_Chain7,MoteV2_G2_Tree_W2D4,MoteV2_G2_Tree_W3D3",
+    # the accuracy half of the held-out run; needs no Metal kernel, so it also runs on an NVIDIA GPU
+    "heldout": "Greedy,MoteV2_G2_D4,MoteV2_G3_Only,MoteV2_Unified_D4_Fixed",
     # run with --kernel mvgemv: arms without a kernel key use the custom kernel
     "final": "Greedy,MoteV2_G2_D4,MoteV2_G3_Only,MoteV2_Unified_D4_Fixed,Greedy_Torch,MoteV2_G2_D4_Torch",
 }
@@ -191,7 +193,8 @@ def main(argv=None) -> None:
         "engine_sha256": engine_sha,
     }
     env = {
-        "chip": sh(["sysctl", "-n", "machdep.cpu.brand_string"]) or platform.processor(),
+        "chip": (torch.cuda.get_device_name() if torch.device(engine.device).type == "cuda"
+                 else sh(["sysctl", "-n", "machdep.cpu.brand_string"]) or platform.processor()),
         "mem_bytes": sh(["sysctl", "-n", "hw.memsize"]),
         "power": (sh(["pmset", "-g", "batt"]).splitlines() or ["?"])[0],
         "low_power_mode": sh(["pmset", "-g"]).count("lowpowermode 1") > 0,
