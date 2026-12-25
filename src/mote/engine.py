@@ -1,6 +1,6 @@
 """The unified Mote engine (Gear 1 greedy, Gear 2 draft-and-verify, Gear 3 tree lookahead).
 
-Ported from milestone8_mote_v2_eval.generate_mote_v2. Differences:
+Ported from research/milestone8_mote_v2_eval.py (generate_mote_v2). Differences:
 
 1. Model, drafter, device and dtype are passed in instead of module globals, so
    the engine runs on a tiny CPU model in tests. The drafter is any callable
@@ -118,8 +118,11 @@ class MoteEngine:
         return self._tree_cache[spec]
 
     def sync(self) -> None:
-        if str(self.device) == "mps":
+        kind = torch.device(self.device).type
+        if kind == "mps":
             torch.mps.synchronize()
+        elif kind == "cuda":
+            torch.cuda.synchronize()
 
     def generate(
         self,

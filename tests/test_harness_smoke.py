@@ -10,9 +10,9 @@ pytest.importorskip("transformers")
 
 from tiny_model import OracleDrafter, make_model  # noqa: E402
 
-import lw_llm_lab.mote.load as load_mod  # noqa: E402
-from lw_llm_lab.evalkit.report import summarize  # noqa: E402
-from lw_llm_lab.mote.engine import MoteEngine  # noqa: E402
+import mote.load as load_mod  # noqa: E402
+from mote.evalkit.report import summarize  # noqa: E402
+from mote.engine import MoteEngine  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -25,7 +25,7 @@ class FakeTokenizer:
 
 
 def test_harness_end_to_end_on_tiny_model(tmp_path, monkeypatch):
-    spec = importlib.util.spec_from_file_location("run_harness_smoke", ROOT / "run_harness.py")
+    spec = importlib.util.spec_from_file_location("run_harness_smoke", ROOT / "scripts/run_harness.py")
     rh = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(rh)
 
@@ -66,7 +66,7 @@ def test_harness_end_to_end_on_tiny_model(tmp_path, monkeypatch):
 
 
 def test_harness_final_preset_with_cooldown(tmp_path, monkeypatch):
-    spec = importlib.util.spec_from_file_location("run_harness_smoke2", ROOT / "run_harness.py")
+    spec = importlib.util.spec_from_file_location("run_harness_smoke2", ROOT / "scripts/run_harness.py")
     rh = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(rh)
     model = make_model(0)

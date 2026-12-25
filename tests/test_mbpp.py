@@ -3,10 +3,10 @@ from pathlib import Path
 
 import pytest
 
-from lw_llm_lab.evalkit import mbpp
+from mote.evalkit import mbpp
 
 ROOT = Path(__file__).resolve().parents[1]
-ENGINE_FILE = ROOT / "milestone8_mote_v2_eval.py"
+ENGINE_FILE = ROOT / "research/milestone8_mote_v2_eval.py"
 
 
 def _fn_dump(path: Path, name: str) -> str:

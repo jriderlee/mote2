@@ -1,4 +1,4 @@
-from lw_llm_lab.evalkit.divergence import classify_decisions
+from mote.evalkit.divergence import classify_decisions
 
 CFG = {"h_high": 1.2, "beta_margin": 0.15}
 

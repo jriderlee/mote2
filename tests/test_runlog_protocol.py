@@ -3,8 +3,8 @@ import json
 import pytest
 
 from fakes import FakeEngine, check_pass
-from lw_llm_lab.evalkit import protocol
-from lw_llm_lab.evalkit.runlog import RunLog, config_hash, read_runlog
+from mote.evalkit import protocol
+from mote.evalkit.runlog import RunLog, config_hash, read_runlog
 
 META = {"config": {"split": "test", "arms": {"A": {}}, "reps": 2}, "env": {"chip": "fake"}}
 

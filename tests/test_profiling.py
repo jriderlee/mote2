@@ -5,7 +5,7 @@ pytest.importorskip("transformers")
 
 from tiny_model import make_model  # noqa: E402
 
-from lw_llm_lab import profiling as pf  # noqa: E402
+from mote import profiling as pf  # noqa: E402
 
 
 @pytest.fixture(scope="module")

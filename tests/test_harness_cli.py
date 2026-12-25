@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location("run_harness", ROOT / "run_harness.py")
+spec = importlib.util.spec_from_file_location("run_harness", ROOT / "scripts/run_harness.py")
 rh = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(rh)   # must NOT load the model at import time
 
@@ -15,9 +15,9 @@ def test_importing_harness_does_not_load_engine_or_torch_model():
     """Checked in a fresh interpreter: other test files may import the loader during collection."""
     code = (
         "import importlib.util, sys\n"
-        f"spec = importlib.util.spec_from_file_location('rh', r'{ROOT / 'run_harness.py'}')\n"
+        f"spec = importlib.util.spec_from_file_location('rh', r'{ROOT / 'scripts/run_harness.py'}')\n"
         "m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)\n"
-        "bad = [k for k in ('milestone8_mote_v2_eval', 'lw_llm_lab.mote.load', 'torch') if k in sys.modules]\n"
+        "bad = [k for k in ('milestone8_mote_v2_eval', 'mote.load', 'torch') if k in sys.modules]\n"
         "print(bad); sys.exit(1 if bad else 0)\n"
     )
     out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
@@ -68,8 +68,8 @@ def test_report_cli_runs_and_exit_code_reflects_goalposts(tmp_path):
     # Build a tiny clean run with the fake engine, then call report.py as a subprocess.
     sys.path.insert(0, str(ROOT / "tests"))
     from fakes import FakeEngine, check_pass
-    from lw_llm_lab.evalkit import protocol
-    from lw_llm_lab.evalkit.runlog import RunLog
+    from mote.evalkit import protocol
+    from mote.evalkit.runlog import RunLog
 
     arms = {"Greedy": {"max_new_tokens": 6}, "G2": {"max_new_tokens": 6, "speed": 1.3}}
     p = tmp_path / "r.jsonl"
@@ -78,7 +78,7 @@ def test_report_cli_runs_and_exit_code_reflects_goalposts(tmp_path):
     protocol.run_eval([{"task_id": i, "inp": i} for i in range(1, 4)], arms=arms, generate_fn=eng.generate,
                       make_input=lambda it: it["inp"], check_pass=check_pass, runlog=RunLog(p, meta),
                       reps=1, seed=0, baseline="Greedy", lossless_arms=["G2"])
-    out = subprocess.run([sys.executable, str(ROOT / "report.py"), str(p), "--n-boot", "200"],
+    out = subprocess.run([sys.executable, str(ROOT / "scripts/report.py"), str(p), "--n-boot", "200"],
                          capture_output=True, text=True)
     assert out.returncode == 0, out.stderr
     assert "1.30x" in out.stdout and "G0-2 lossless" in out.stdout
@@ -89,7 +89,7 @@ def test_stage2d_arms_all_claim_losslessness():
     eq = rh.equivalences_of(arms, "Greedy")
     assert set(eq) == {n for n in arms if n != "Greedy"} and set(eq.values()) == {"Greedy"}
     pytest.importorskip("torch")
-    from lw_llm_lab.mote.tree import PRESETS
+    from mote.tree import PRESETS
     assert all(arms[n].get("tree") in PRESETS for n in arms if "Tree" in n)
 
 

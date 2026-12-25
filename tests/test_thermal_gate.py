@@ -1,6 +1,6 @@
 import pytest
 
-from lw_llm_lab.evalkit.protocol import ThermalGate
+from mote.evalkit.protocol import ThermalGate
 
 
 def gate_with(values, **kw):

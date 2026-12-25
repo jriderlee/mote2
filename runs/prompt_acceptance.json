@@ -1,0 +1,139 @@
+{
+ "method": "Gear 1 + Gear 2 (D4, h_low 0.8) on mlx-community/Qwen2.5-1.5B-Instruct-4bit weights, dequantized and run in bfloat16 on an x86 CPU, with the shipped drafter; up to 320 new tokens. Speed is not measured here: the estimate is (33.7 + 8.60 n) / (33.7 + 8.60 greedy_steps + 12.24 bursts) ms, least squares on runs/s3_mlx_tune60_quiet.jsonl.",
+ "rows": [
+  {
+   "prompt": "merge two sorted lists\n\nReturn ONLY the Python code inside a ```python ... ``` block, with no extra explanation.",
+   "style": "code",
+   "tokens": 103,
+   "bursts": 33,
+   "accepted": 68,
+   "accepted_per_burst": 2.06,
+   "accepted_per_burst_by_part": {
+    "code": 2.0
+   },
+   "estimated_speedup_vs_own_greedy": 2.02
+  },
+  {
+   "prompt": "Write a Python function that returns the first n Fibonacci numbers. Return only the code.",
+   "style": "code",
+   "tokens": 98,
+   "bursts": 32,
+   "accepted": 63,
+   "accepted_per_burst": 1.97,
+   "accepted_per_burst_by_part": {
+    "code": 1.91
+   },
+   "estimated_speedup_vs_own_greedy": 1.94
+  },
+  {
+   "prompt": "Write a Python Stack class with push, pop, peek and is_empty, plus pytest tests for each method.\n\nReturn ONLY the Python code inside a ```python ... ``` block, with no extra explanation.",
+   "style": "code",
+   "tokens": 320,
+   "bursts": 120,
+   "accepted": 176,
+   "accepted_per_burst": 1.47,
+   "accepted_per_burst_by_part": {
+    "code": 1.47
+   },
+   "estimated_speedup_vs_own_greedy": 1.63
+  },
+  {
+   "prompt": "Write a Python LRU cache class with get and put methods. Return only the code.",
+   "style": "code",
+   "tokens": 144,
+   "bursts": 66,
+   "accepted": 76,
+   "accepted_per_burst": 1.15,
+   "accepted_per_burst_by_part": {
+    "code": 1.12
+   },
+   "estimated_speedup_vs_own_greedy": 1.48
+  },
+  {
+   "prompt": "Write a Python command line script that reads a CSV file and prints the mean of each numeric column.\n\nReturn ONLY the Python code inside a ```python ... ``` block, with no extra explanation.",
+   "style": "code",
+   "tokens": 114,
+   "bursts": 47,
+   "accepted": 53,
+   "accepted_per_burst": 1.13,
+   "accepted_per_burst_by_part": {
+    "code": 1.09
+   },
+   "estimated_speedup_vs_own_greedy": 1.39
+  },
+  {
+   "prompt": "Write a Python LRU cache class with get and put methods.\n\nReturn ONLY the Python code inside a ```python ... ``` block, with no extra explanation.",
+   "style": "code",
+   "tokens": 126,
+   "bursts": 66,
+   "accepted": 58,
+   "accepted_per_burst": 0.88,
+   "accepted_per_burst_by_part": {
+    "code": 0.85
+   },
+   "estimated_speedup_vs_own_greedy": 1.3
+  },
+  {
+   "prompt": "write a python function that checks if a string is a palindrome\n\nReturn ONLY the Python code inside a ```python ... ``` block, with no extra explanation.",
+   "style": "code",
+   "tokens": 61,
+   "bursts": 31,
+   "accepted": 27,
+   "accepted_per_burst": 0.87,
+   "accepted_per_burst_by_part": {
+    "code": 0.81
+   },
+   "estimated_speedup_vs_own_greedy": 1.27
+  },
+  {
+   "prompt": "write a python function that checks if a string is a palindrome",
+   "style": "mixed",
+   "tokens": 193,
+   "bursts": 113,
+   "accepted": 64,
+   "accepted_per_burst": 0.57,
+   "accepted_per_burst_by_part": {
+    "code": 1.08,
+    "prose": 0.17
+   },
+   "estimated_speedup_vs_own_greedy": 1.1
+  },
+  {
+   "prompt": "merge two sorted lists",
+   "style": "mixed",
+   "tokens": 320,
+   "bursts": 152,
+   "accepted": 77,
+   "accepted_per_burst": 0.51,
+   "accepted_per_burst_by_part": {
+    "code": 0.9,
+    "prose": 0.24
+   },
+   "estimated_speedup_vs_own_greedy": 1.04
+  },
+  {
+   "prompt": "Explain what this Python code does: [x*x for x in range(10) if x % 2]",
+   "style": "prose",
+   "tokens": 228,
+   "bursts": 116,
+   "accepted": 47,
+   "accepted_per_burst": 0.41,
+   "accepted_per_burst_by_part": {
+    "prose": 0.41
+   },
+   "estimated_speedup_vs_own_greedy": 0.99
+  },
+  {
+   "prompt": "Explain how a hash table works.",
+   "style": "prose",
+   "tokens": 320,
+   "bursts": 152,
+   "accepted": 34,
+   "accepted_per_burst": 0.22,
+   "accepted_per_burst_by_part": {
+    "prose": 0.22
+   },
+   "estimated_speedup_vs_own_greedy": 0.91
+  }
+ ]
+}

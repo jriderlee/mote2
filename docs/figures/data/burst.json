@@ -1,0 +1,19 @@
+{
+ "source": "mote-mlx engine with its bundled drafter on mlx-community/Qwen2.5-1.5B-Instruct-4bit, prompt 'write a python function that checks if a string is a palindrome', burst at token 43. Traced on MLX's CPU backend with fp32 activations.",
+ "context": "cleaned = ''.join(c for c in s if c.isalnum()).lower()",
+ "entropy": 0.5085,
+ "t0": " for",
+ "drafts": [
+  " c",
+  " in",
+  " s",
+  ")"
+ ],
+ "argmax": [
+  " c",
+  " in",
+  " s",
+  " if"
+ ],
+ "accepted": 3
+}

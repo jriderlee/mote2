@@ -11,7 +11,7 @@ import torch.nn.functional as F
 warnings.filterwarnings("ignore")
 from transformers import Qwen2Config, Qwen2ForCausalLM  # noqa: E402
 
-from lw_llm_lab.mote.core import compute_entropy_and_margin  # noqa: E402
+from mote.core import compute_entropy_and_margin  # noqa: E402
 
 VOCAB = 256
 PROMPTS = [[5, 17, 42], [200, 3, 3, 9, 77], [1], [64, 128, 32, 16, 8, 4, 2]]

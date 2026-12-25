@@ -2,7 +2,7 @@ import pytest
 
 torch = pytest.importorskip("torch")
 
-from lw_llm_lab.mote.tree import PRESETS, TreeSpec, chain, resolve  # noqa: E402
+from mote.tree import PRESETS, TreeSpec, chain, resolve  # noqa: E402
 
 
 def test_validation():

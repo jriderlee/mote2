@@ -14,7 +14,7 @@ pytest.importorskip("transformers")
 
 from tiny_model import PROMPTS, OracleDrafter, RandomDrafter, make_model, naive_decode  # noqa: E402
 
-from lw_llm_lab.mote.engine import MoteEngine  # noqa: E402
+from mote.engine import MoteEngine  # noqa: E402
 
 MAX_NEW = 40
 G3 = dict(h_high=1.6, beta_margin=0.5)            # ~ median entropy of this tiny model

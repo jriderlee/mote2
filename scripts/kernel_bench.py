@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Stage 2b kernel shoot-out. MLX is not a project dependency, so run it with:
 
-  uv run --with mlx python kernel_bench.py --out runs/s2b_kernels.json
+  uv run --with mlx python scripts/kernel_bench.py --out runs/s2b_kernels.json
 
 Plug in, Low Power Mode off, nothing else running. Takes ~5-10 minutes.
 """
@@ -13,7 +13,7 @@ import sys
 import time
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 
@@ -32,7 +32,7 @@ def main(argv=None):
     args = ap.parse_args(argv)
 
     import torch
-    from lw_llm_lab import kernelbench as kb
+    from mote import kernelbench as kb
 
     device = "mps" if torch.backends.mps.is_available() else "cpu"
     ks = tuple(int(k) for k in args.ks.split(","))
