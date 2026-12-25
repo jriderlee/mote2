@@ -1,0 +1,47 @@
+[project]
+name = "mote-mlx"
+version = "0.1.0"
+description = "Mote: lossless speculative decoding for a 4-bit Qwen2.5-1.5B on Apple Silicon (MLX)"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "Joonho Rider-Lee" }]
+keywords = ["llm", "speculative-decoding", "mlx", "apple-silicon", "qwen", "code-generation"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Environment :: GPU",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Operating System :: MacOS",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Software Development :: Code Generators",
+]
+dependencies = [
+    "mlx>=0.32.5",
+    "mlx-lm>=0.32.2",
+    "rich>=14.0",
+    "huggingface-hub>=1.0",
+    "tqdm>=4.66",
+]
+
+[project.urls]
+Homepage = "https://github.com/jriderlee/mote-mlx"
+Repository = "https://github.com/jriderlee/mote-mlx"
+Issues = "https://github.com/jriderlee/mote-mlx/issues"
+
+[project.scripts]
+mote = "mote_mlx.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.9,<0.14"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
