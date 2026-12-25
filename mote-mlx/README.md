@@ -4,8 +4,11 @@ Lossless speculative decoding for a local coding model on Apple Silicon.
 
 `mote` runs Qwen2.5-1.5B-Instruct in 4-bit [MLX](https://github.com/ml-explore/mlx) with a small trained
 drafter head (28 MB) on top. When the model is confident, the drafter guesses the next 4 tokens and the
-model checks all of them in one pass. Every token it prints is the one plain greedy decoding would have
-printed, so the speedup costs nothing in output quality.
+model checks all of them in one pass. A token is printed only if it is the model's own top choice, so the
+output matches plain greedy decoding up to rounding ties.
+
+This is the installable part of [Mote](https://github.com/jriderlee/mote2). The research engine, the
+benchmarks and their logs are in the main repository.
 
 ```
 mote "write a python function that checks if a string is a palindrome"
@@ -17,8 +20,8 @@ Apple Silicon Macs only (MLX). Needs Python 3.11+.
 ## Install
 
 ```bash
-uv tool install mote-mlx          # or: pipx install mote-mlx / pip install mote-mlx
-uv tool install ./mote-mlx        # from a checkout of this repo
+uv tool install "git+https://github.com/jriderlee/mote2#subdirectory=mote-mlx"
+uv tool install ./mote-mlx        # from a checkout of the repository
 ```
 
 The first run downloads the 4-bit base model (about 0.9 GB) into `~/.cache/huggingface`; the drafter ships
@@ -40,11 +43,13 @@ model's 32,768), the oldest turns are dropped. Ctrl-C stops a reply and leaves t
 
 ## Measured (M5 MacBook Air, AC power, 60 MBPP tune problems, 2 reps)
 
-| | tok/s | vs greedy |
+| | tok/s | vs mlx-lm |
 |---|---|---|
-| Plain greedy (this engine) | 109.6 | 1.00x |
-| mlx-lm's own greedy | 115.6 | 1.05x |
-| **mote** | **138.9** | **1.27x** |
+| mlx-lm's greedy decoding | 115.6 | 1.00x |
+| This engine, greedy only | 109.6 | 0.95x |
+| **mote** | **138.9** | **1.20x** |
+
+`mote --compare` measures against this engine's own greedy loop, so it shows a larger ratio (1.27x here).
 
 - Identical to greedy on 59/60 problems; the one difference is a 4-bit rounding near-tie (top-2 logit gap 0.016).
 - Draft acceptance 24%, 1.97 tokens per verify pass, 1.6 ms per 4-token draft.

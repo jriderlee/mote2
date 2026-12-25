@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 212" width="880" height="212" role="img" aria-label="One burst: the drafter guesses 4 tokens after &#x27;for&#x27;, the model checks them in one pass, agrees with the first 3, and the text grows by 4 tokens.">
+<title>One burst: the drafter guesses 4 tokens after &#x27;for&#x27;, the model checks them in one pass, agrees with the first 3, and the text grows by 4 tokens.</title>
+<text x="0" y="37" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="15.5" font-weight="600" text-anchor="start" fill="#e6edf3">Drafter guesses</text>
+<text x="0" y="113" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="15.5" font-weight="600" text-anchor="start" fill="#e6edf3">Model checks</text>
+<text x="0" y="189" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="15.5" font-weight="600" text-anchor="start" fill="#e6edf3">Text grows by</text>
+<rect x="176.75" y="12.75" width="52.4" height="38.5" rx="4" fill="none" stroke="#7d8590" stroke-width="1.5" />
+<text x="189 198.3 207.6" y="37.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" font-size="15.5" font-weight="400" fill="#e6edf3">for</text>
+<rect x="242.65" y="12.75" width="33.8" height="38.5" rx="4" fill="#5c4213" stroke="#cf8d22" stroke-width="1.5" />
+<text x="254.9" y="37.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" font-size="15.5" font-weight="400" fill="#e6edf3">c</text>
+<rect x="289.95" y="12.75" width="43.1" height="38.5" rx="4" fill="#5c4213" stroke="#cf8d22" stroke-width="1.5" />
+<text x="302.2 311.5" y="37.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" font-size="15.5" font-weight="400" fill="#e6edf3">in</text>
+<rect x="346.55" y="12.75" width="33.8" height="38.5" rx="4" fill="#5c4213" stroke="#cf8d22" stroke-width="1.5" />
+<text x="358.8" y="37.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" font-size="15.5" font-weight="400" fill="#e6edf3">s</text>
+<rect x="393.85" y="12.75" width="43.1" height="38.5" rx="4" fill="none" stroke="#6e7681" stroke-width="1.5" stroke-dasharray="4 4"/>
+<text x="410.75" y="37.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" font-size="15.5" font-weight="400" fill="#9198a1">)</text>
+<rect x="242.65" y="88.75" width="33.8" height="38.5" rx="4" fill="none" stroke="#cf8d22" stroke-width="1.5" />
+<text x="254.9" y="113.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" font-size="15.5" font-weight="400" fill="#e6edf3">c</text>
+<path d="M259.55 58V82" stroke="#cf8d22" stroke-width="2"/>
+<rect x="289.95" y="88.75" width="43.1" height="38.5" rx="4" fill="none" stroke="#cf8d22" stroke-width="1.5" />
+<text x="302.2 311.5" y="113.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" font-size="15.5" font-weight="400" fill="#e6edf3">in</text>
+<path d="M311.5 58V82" stroke="#cf8d22" stroke-width="2"/>
+<rect x="346.55" y="88.75" width="33.8" height="38.5" rx="4" fill="none" stroke="#cf8d22" stroke-width="1.5" />
+<text x="358.8" y="113.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" font-size="15.5" font-weight="400" fill="#e6edf3">s</text>
+<path d="M363.45 58V82" stroke="#cf8d22" stroke-width="2"/>
+<rect x="393.85" y="88.75" width="43.1" height="38.5" rx="4" fill="none" stroke="#7d8590" stroke-width="1.5" />
+<text x="406.1 415.4" y="113.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" font-size="15.5" font-weight="400" fill="#e6edf3">if</text>
+<path d="M409.4 64l12 12m0 -12l-12 12" stroke="#e6edf3" stroke-width="2.2" stroke-linecap="round"/>
+<rect x="176.75" y="164.75" width="52.4" height="38.5" rx="4" fill="none" stroke="#7d8590" stroke-width="1.5" />
+<text x="189 198.3 207.6" y="189.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" font-size="15.5" font-weight="400" fill="#e6edf3">for</text>
+<rect x="242.65" y="164.75" width="33.8" height="38.5" rx="4" fill="#5c4213" stroke="#cf8d22" stroke-width="1.5" />
+<text x="254.9" y="189.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" font-size="15.5" font-weight="400" fill="#e6edf3">c</text>
+<rect x="289.95" y="164.75" width="43.1" height="38.5" rx="4" fill="#5c4213" stroke="#cf8d22" stroke-width="1.5" />
+<text x="302.2 311.5" y="189.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" font-size="15.5" font-weight="400" fill="#e6edf3">in</text>
+<rect x="346.55" y="164.75" width="33.8" height="38.5" rx="4" fill="#5c4213" stroke="#cf8d22" stroke-width="1.5" />
+<text x="358.8" y="189.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" font-size="15.5" font-weight="400" fill="#e6edf3">s</text>
+<text x="399.1" y="189" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="15.5" font-weight="400" text-anchor="start" fill="#9198a1">4 tokens from one pass of the model</text>
+<text x="455.7" y="113" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="15.5" font-weight="400" text-anchor="start" fill="#9198a1">its own choice starts the next step</text>
+</svg>

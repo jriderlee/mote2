@@ -634,6 +634,11 @@ dependencies = [
     { name = "tqdm" },
 ]
 
+[package.dev-dependencies]
+dev = [
+    { name = "pytest" },
+]
+
 [package.metadata]
 requires-dist = [
     { name = "huggingface-hub", specifier = ">=1.0" },
@@ -642,6 +647,9 @@ requires-dist = [
     { name = "rich", specifier = ">=14.0" },
     { name = "tqdm", specifier = ">=4.66" },
 ]
+
+[package.metadata.requires-dev]
+dev = [{ name = "pytest", specifier = ">=9.2.0" }]
 
 [[package]]
 name = "mote-research"

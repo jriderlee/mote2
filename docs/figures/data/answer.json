@@ -1,0 +1,240 @@
+{
+ "source": "runs/s2c_tune170.jsonl, MBPP task 585, arm MoteV2_G2_D4 (Apple M5)",
+ "note": "[text, came from an accepted draft]; the final <|im_end|> token is counted in total/drafted but not listed",
+ "total": 59,
+ "drafted": 27,
+ "tokens": [
+  [
+   "```",
+   false
+  ],
+  [
+   "python",
+   true
+  ],
+  [
+   "\n",
+   true
+  ],
+  [
+   "import",
+   false
+  ],
+  [
+   " heapq",
+   false
+  ],
+  [
+   "\n\n",
+   false
+  ],
+  [
+   "def",
+   true
+  ],
+  [
+   " expensive",
+   false
+  ],
+  [
+   "_items",
+   false
+  ],
+  [
+   "(items",
+   false
+  ],
+  [
+   ",",
+   false
+  ],
+  [
+   " n",
+   true
+  ],
+  [
+   "):\n",
+   true
+  ],
+  [
+   "   ",
+   true
+  ],
+  [
+   " #",
+   false
+  ],
+  [
+   " Sort",
+   true
+  ],
+  [
+   " items",
+   false
+  ],
+  [
+   " by",
+   true
+  ],
+  [
+   " price",
+   false
+  ],
+  [
+   " in",
+   false
+  ],
+  [
+   " descending",
+   true
+  ],
+  [
+   " order",
+   true
+  ],
+  [
+   "\n",
+   false
+  ],
+  [
+   "   ",
+   false
+  ],
+  [
+   " sorted",
+   false
+  ],
+  [
+   "_items",
+   false
+  ],
+  [
+   " =",
+   true
+  ],
+  [
+   " sorted",
+   true
+  ],
+  [
+   "(items",
+   false
+  ],
+  [
+   ",",
+   true
+  ],
+  [
+   " key",
+   true
+  ],
+  [
+   "=lambda",
+   true
+  ],
+  [
+   " x",
+   false
+  ],
+  [
+   ":",
+   true
+  ],
+  [
+   " x",
+   true
+  ],
+  [
+   "['",
+   false
+  ],
+  [
+   "price",
+   true
+  ],
+  [
+   "'],",
+   false
+  ],
+  [
+   " reverse",
+   false
+  ],
+  [
+   "=True",
+   true
+  ],
+  [
+   ")\n",
+   true
+  ],
+  [
+   "   ",
+   true
+  ],
+  [
+   " #",
+   false
+  ],
+  [
+   " Return",
+   false
+  ],
+  [
+   " the",
+   false
+  ],
+  [
+   " n",
+   false
+  ],
+  [
+   " most",
+   false
+  ],
+  [
+   " expensive",
+   false
+  ],
+  [
+   " items",
+   false
+  ],
+  [
+   "\n",
+   true
+  ],
+  [
+   "   ",
+   true
+  ],
+  [
+   " return",
+   false
+  ],
+  [
+   " sorted",
+   false
+  ],
+  [
+   "_items",
+   false
+  ],
+  [
+   "[:",
+   false
+  ],
+  [
+   "n",
+   true
+  ],
+  [
+   "]\n",
+   true
+  ],
+  [
+   "```",
+   true
+  ]
+ ]
+}

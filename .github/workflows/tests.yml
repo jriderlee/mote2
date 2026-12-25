@@ -1,0 +1,38 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  research:
+    name: Research engine, harness and docs
+    runs-on: ubuntu-latest        # the suite runs a tiny model on the CPU
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+      - name: Install with CPU-only PyTorch
+        run: |
+          uv venv
+          uv pip install torch --index-url https://download.pytorch.org/whl/cpu
+          uv pip install -e . pytest
+      - run: uv run --no-sync pytest
+
+  mote-mlx:
+    name: mote command
+    runs-on: macos-latest         # Apple Silicon; the package refuses to import elsewhere
+    env:
+      MOTE_TEST_DEVICE: cpu       # hosted Macs have no dependable GPU
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+      - run: uv run pytest
+        working-directory: mote-mlx
